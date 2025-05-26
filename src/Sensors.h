@@ -1,0 +1,213 @@
+#include <SparkFun_u-blox_GNSS_Arduino_Library.h>
+#include <BMI088.h>
+#include <MS56XX.h>
+#include <LIS3MDL.h>
+
+
+// declaring sensor objects
+Bmi088Accel accel(Wire,0x18); // accel
+Bmi088Gyro gyro(Wire,0x68);  //gyro
+MS56XX MSXX(MS56XX_ADDR_LOW, MS5607); // baro
+LIS3MDL mag;
+SFE_UBLOX_GNSS gnss;
+
+
+// gnss funcs
+void getGNSSData(UBX_NAV_PVT_data_t *ubxDataStruct)
+{
+  latitude = ubxDataStruct->lat; // Print the latitude
+  latitude = latitude/10000000;
+  longitude = ubxDataStruct->lon; // Print the longitude
+  longitude = longitude/10000000;
+  gnssSec = ubxDataStruct->sec;
+  gnssSiv = ubxDataStruct->numSV;
+  gnssAlt = ubxDataStruct->hMSL;
+  gnssAlt = gnssAlt/1000;
+  gnssVelX = ubxDataStruct->velN;
+  gnssVelX = gnssVelX/1000;
+  gnssVelY = ubxDataStruct->velE;
+  gnssVelY = gnssVelY/1000;
+  gnssVelZ = ubxDataStruct->velD;
+  gnssVelZ = gnssVelZ/1000;
+  gnssYear = ubxDataStruct->year;
+  gnssMonth = ubxDataStruct->month;
+  gnssDay = ubxDataStruct->day;
+  gnssHour = ubxDataStruct->hour;
+  gnssMinute = ubxDataStruct->min;
+  pDOP = ubxDataStruct->pDOP;
+  pDOP = pDOP / 100.0;
+  gnssFix = ubxDataStruct->fixType;
+
+  gnssVertAcc = ubxDataStruct->vAcc;
+  gnssVertAcc = gnssVertAcc/1000;
+  gnssHorAcc = ubxDataStruct->hAcc;
+  gnssHorAcc = gnssHorAcc/1000;
+  gnssSpeedAcc = ubxDataStruct->sAcc;
+  gnssSpeedAcc = gnssSpeedAcc/1000;
+}
+
+void gnssData(){
+  //gnss variables
+  gnss.checkUblox();
+  gnss.checkCallbacks();
+}
+
+// sensor begin
+void beginSensors(){
+  // starting sensors
+  accel.begin();
+  gyro.begin();
+  MSXX.begin();
+  MSXX.configBaro(BARO_PRESS_D1_OSR_4096, BARO_TEMP_D2_OSR_4096);
+  mag.init();
+  mag.enableDefault();
+
+  // starting GNSS
+  gnss.begin();
+  gnss.setI2COutput(COM_TYPE_UBX); //Set the I2C port to output UBX only (turn off NMEA noise)
+  gnss.saveConfigSelective(VAL_CFG_SUBSEC_IOPORT); //Save (only) the communications port settings to flash and BBR
+  gnss.setNavigationFrequency(4); //Produce four readings per second, 4Hz
+  gnss.setAutoPVTcallbackPtr(&getGNSSData); // Enable automatic NAV PVT messages with callback to printPVTdata
+}
+
+
+// baro functions
+
+void debiasBaro(){
+  initMS = millis();
+  if (!baro_offsetflag){
+    if (initMS > 10000){
+      alt_offset += rawalt;
+      baro_offsetflag = true;
+    }
+  }
+}
+
+
+void getBaroData(){
+  baro_DRDY = MSXX.doBaro(true);
+
+  if (baro_DRDY){
+    // baro variables
+    pres = MSXX.pressure; // pascals
+    barotemp = MSXX.temperature; // celsius
+    rawalt = MSXX.altitude - alt_offset; // meters above sea level
+  }
+
+  temp_C = (barotemp + imutemp) /2; // average of temperature between the temp sensors onboard
+
+  // previous altitude for apogee detection
+  if(millis() - altUpdateMillis >= 1500){
+    altUpdateMillis = millis();
+    prev_alt = kalmanalt;
+  }
+}
+
+
+//imu functions
+
+void getIMUData(){
+
+  // reading data from sensors
+  accel.readSensor();
+  gyro.readSensor();
+
+  // mss = meters per second squared
+  rawaxb = accel.getAccelX_mss() * -1;
+  rawaxg = accel.getAccelX_mss() + 9.8; // vertical acceleration in meters per second squared
+  raway = accel.getAccelY_mss();
+  rawaz = accel.getAccelZ_mss(); 
+
+  kalmanaxb = kalmanaxg + 9.81;
+
+  gax = kalmanaxb / 9.807; // vertical acceleration in G
+  gaxRaw = rawaxb / 9.807; // vertical acceleration in G
+
+  // gyro variables
+  gx_rads = gyro.getGyroX_rads(); // rads = radian
+  gy_rads = gyro.getGyroY_rads();
+  gz_rads = gyro.getGyroZ_rads();
+
+  imutemp = accel.getTemperature_C(); // celsius, join the club 'merica
+
+ 
+  // this is not RELIABLE because we don't got freakin ori :|
+  //integrated velocities
+  if (state == IDLE){
+    displacement = (kalmanvelx * delT) +(0.5*kalmanaxg*(delT*delT));
+  }
+  intrawvelx = (rawaxg * delT);
+  intvelx = intvelx + kalmanaxg * delT;
+
+  intrawvely = raway * delT;
+  intrawvelz = rawaz * delT;
+
+}
+
+void debiasGyro(){
+  if (gyroBiasedOnce != 1){
+    for (int x = 0; x < 3001; x++){
+      gx_Bias = gx_Bias + gx_rads;
+      gy_Bias = gy_Bias + gy_rads;
+      gz_Bias = gz_Bias + gz_rads;
+    }
+
+    gx_Bias = gx_Bias / 3000;
+    gy_Bias = gy_Bias / 3000;
+    gz_Bias = gz_Bias / 3000;
+
+    gyroBiasedOnce = 1;
+  }
+}
+
+// mag functions
+
+void getMagData(){
+
+  mag.read();
+
+  // mag variables
+  magx = mag.m.x;
+  magy = mag.m.y;
+  magz = mag.m.z;
+
+}
+
+
+// data output
+
+void sendGCSData(){
+  if (millis() - GCSms >= 200){
+    GCSms = millis();
+
+    Serial.print(kalmanaxb);
+    Serial.print(", ");
+    Serial.print(kalmanvelx);
+    Serial.print(", ");
+    Serial.print(int(ontime));
+    Serial.print(", ");
+    Serial.print(int(flightTime));
+    Serial.print(", ");
+    Serial.print(kalmanalt);
+    Serial.print(", ");
+    Serial.print(temp_C);
+    Serial.print(", ");
+    Serial.print(state);
+    Serial.print(", ");
+    Serial.print(py1_state);
+    Serial.print(", ");
+    Serial.print(py2_state);
+    Serial.print(", ");
+    Serial.print(gnssSiv);
+    Serial.print(", ");
+    Serial.print(pDOP);
+    Serial.print(", ");
+    Serial.print(gnssFix);
+    Serial.print(", ");
+    Serial.print(latitude,7);
+    Serial.print(", ");
+    Serial.print(longitude,7);
+    Serial.print(", ");
+    Serial.println(gnssAlt);
+  }
+}
