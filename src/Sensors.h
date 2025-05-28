@@ -145,18 +145,20 @@ void getIMUData(){
 }
 
 void debiasGyro(){
-  if (gyroBiasedOnce != 1){
-    for (int x = 0; x < 3001; x++){
-      gx_Bias = gx_Bias + gx_rads;
-      gy_Bias = gy_Bias + gy_rads;
-      gz_Bias = gz_Bias + gz_rads;
+  if (ontime >= 10000){
+    if (gyroBiasedOnce != 1){
+      for (int x = 0; x < 3001; x++){
+        gx_Bias = gx_Bias + gx_rads;
+        gy_Bias = gy_Bias + gy_rads;
+        gz_Bias = gz_Bias + gz_rads;
+      }
+
+      gx_Bias = gx_Bias / 3000;
+      gy_Bias = gy_Bias / 3000;
+      gz_Bias = gz_Bias / 3000;
+
+      gyroBiasedOnce = 1;
     }
-
-    gx_Bias = gx_Bias / 3000;
-    gy_Bias = gy_Bias / 3000;
-    gz_Bias = gz_Bias / 3000;
-
-    gyroBiasedOnce = 1;
   }
 }
 

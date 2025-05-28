@@ -95,43 +95,41 @@ void dataUpdate(){
 }
 
 void printOri(){
+  getOri(gx_rads, gy_rads, gz_rads);
   if (millis() - OriMillis >= 40){
     OriMillis = millis();
   
-    // getOri(gx_rads, gy_rads, gz_rads);
-    
-
-    // Serial.print("/*");
-    // Serial.print(gx_rads);
-    // Serial.print(",");
-    // Serial.print(gy_rads);
-    // Serial.print(",");
-    // Serial.print(gz_rads);
-    // Serial.print(",");
-    // Serial.print(oriX);
-    // Serial.print(",");
-    // Serial.print(oriY);
-    // Serial.print(",");
-    // Serial.print(oriZ);
-    // Serial.print(",");
-    // Serial.print(rawaxb);
-    // Serial.print(",");
-    // Serial.print(raway);
-    // Serial.print(",");
-    // Serial.print(rawaz);
-    // Serial.println("*/");
+    Serial.print("/*");
+    Serial.print(gx_rads);
+    Serial.print(",");
+    Serial.print(gy_rads);
+    Serial.print(",");
+    Serial.print(gz_rads);
+    Serial.print(",");
+    Serial.print(oriX);
+    Serial.print(",");
+    Serial.print(oriY);
+    Serial.print(",");
+    Serial.print(oriZ);
+    Serial.print(",");
+    Serial.print(rawaxb);
+    Serial.print(",");
+    Serial.print(raway);
+    Serial.print(",");
+    Serial.print(rawaz);
+    Serial.println("*/");
 
     // ServoX.write(oriX+90);
     // ServoY.write(oriY+90);
 
 
-    Serial.print("/*");
-    Serial.print(rawalt);
-    Serial.print(",");
-    Serial.print(kalmanalt);
-    Serial.print(",");
-    Serial.print(displacement);
-    Serial.println("*/");
+    // Serial.print("/*");
+    // Serial.print(rawalt);
+    // Serial.print(",");
+    // Serial.print(kalmanalt);
+    // Serial.print(",");
+    // Serial.print(displacement);
+    // Serial.println("*/");
   }
 
 }
@@ -159,9 +157,9 @@ void loop()
   else if (state == IDLE){ // waiting for launch 
     launchdetect(gaxRaw);
     led_pad_idle(); 
-    // printOri();
+    printOri();
     SlowDataLog(state);
-    getOri(gx_rads, gy_rads, gz_rads);
+    // getOri(gx_rads, gy_rads, gz_rads);
   } 
   else if (state == POW_FLIGHT){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee
     led_pow_flight();
