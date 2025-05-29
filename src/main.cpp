@@ -63,6 +63,7 @@ void dataUpdate(){
   getBaroData();
   getIMUData();
   getMagData();
+  getOri(gx_rads, gy_rads, gz_rads);
   
 
   // timing
@@ -95,7 +96,7 @@ void dataUpdate(){
 }
 
 void printOri(){
-  getOri(gx_rads, gy_rads, gz_rads);
+  
   if (millis() - OriMillis >= 40){
     OriMillis = millis();
   
@@ -143,16 +144,16 @@ void loop()
   }
 
   // sendGCSData();
+  
 
-  
-  
   //state machine
   if (state == INIT){
     led_init();
     initialize(initMS);
     debiasBaro();
-    debiasGyro();
+    // debiasGyro();
     pyro_low(pyro1, pyro2); 
+    ori.zero();
   }
   else if (state == IDLE){ // waiting for launch 
     launchdetect(gaxRaw);

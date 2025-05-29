@@ -15,7 +15,7 @@ void getOri(float gyroX, float gyroY, float gyroZ){
     ori.update(gyroZ, gyroY, gyroX, dtOri); // '* DEG_TO_RAD' after all gyro functions if they return degrees/sec
     oriMeasure = ori.toEuler();
 
-    oriX = oriMeasure.roll * RAD_TO_DEG;
-    oriY = oriMeasure.pitch * RAD_TO_DEG;
-    oriZ = oriMeasure.yaw * RAD_TO_DEG;
+    oriX = (oriMeasure.roll * RAD_TO_DEG);
+    oriY = (oriMeasure.pitch * RAD_TO_DEG);
+    oriZ = (oriMeasure.yaw * RAD_TO_DEG);
 }
