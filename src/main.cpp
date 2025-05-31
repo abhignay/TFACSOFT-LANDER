@@ -43,6 +43,12 @@ void setup()
   ServoYPlus.attach(6);
   ServoYMinus.attach(5);
 
+  // Telemetry Initialize
+  rf69.init();
+  rf69.setFrequency(RF69_FREQ);
+  rf69.setTxPower(20, true);
+  rf69.setEncryptionKey(enc_key);
+
   // starting memory devices
   SD.begin(sd_cs);
   SerialFlash.begin(flash_cs);
@@ -144,6 +150,7 @@ void loop()
   }
 
   // sendGCSData();
+  recvPackets();
   
 
   //state machine

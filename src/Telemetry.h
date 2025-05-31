@@ -1,84 +1,36 @@
-// #include "EBYTE.h"
-// #include "SerialTransfer.h"
+#include <RH_RF69.h>
 
-// #define ESerial Serial1 // connecting to one of the teensy's serial port
+// RF69 init
+#define RF69_FREQ 434.0 // 434mhz
+#define RF69_CS 20
+#define RF69_INT 0
 
-// // defining aux and the 2 mode pins
-// #define PIN_M0 3 // Z-
-// #define PIN_M1 4 // Z+
-// #define PIN_AX 5 // FIN1 Pin
+uint8_t enc_key[] = { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
+                    0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08};
 
-// EBYTE Transceiver(&ESerial, PIN_M0, PIN_M1, PIN_AX); // creating the ebyte object
-// SerialTransfer myTransfer;
+RH_RF69 rf69(RF69_CS, RF69_INT);
 
-// byte packetID = 0;
+// telemetry  vars
+struct {
+  int countDown = 21;
+  int holdStatus;
+  int armStatus;
+} radiopacket;
 
-// struct Data_1{
-//   // acceleration and velocity
-//   float kaccx;
-//   float kalvelx;
+void recvPackets(){
+  if (rf69.available()) {
+    // Should be a message for us now
+    uint8_t buf[RH_RF69_MAX_MESSAGE_LEN];
+    uint8_t len = sizeof(buf);
+    if (rf69.recv(buf, &len)) {
+      if (len == sizeof(radiopacket)) {  // Ensure correct size
+        memcpy(&radiopacket, buf, sizeof(radiopacket));  // Copy received data into struct
 
-//   // times
-//   int onTME;
-//   int fltTME;
-
-//   // baro
-//   float kalt;
-//   float baroT;
-
-//   // misc
-//   int sysState;
-//   int py1State;
-
-// } 
-// Data1;
-
-// struct Data_2{
-//   // gnss misc
-//   int py2State;
-//   int sats;
-//   float pdop;
-//   int gpsFix;
-
-//   // gnss important
-//   float lat;
-//   float lon;
-//   float gpsAlt;
-
-// } 
-// Data2;
-
-// uint32_t tlmMillis;
-
-// void updateData(){
-  
-//   uint16_t sendSize = 0;
-
-//   switch (packetID) { //selector byte chooses the variable(s) to send.
-//   case 1:
-//     sendSize = myTransfer.txObj(Data1, sendSize);
-//     break;
-//   case 2:
-//     sendSize = myTransfer.txObj(Data2, sendSize);
-//     break;
-//   }
-
-//   myTransfer.sendData(sendSize, packetID);
-// }
-
-// void sendTLMData(){
-//   if (millis() - tlmMillis >= 650){
-//     tlmMillis = millis();
-
-//     // update the structs with tfac data
-//     Data1 = {kalmanaxb, kalmanvelx, intontme, intFltTme, kalmanalt, barotemp, state, py1_state};
-//     Data2 = {py2_state, gnssSiv, pDOP, gnssFix, latitude,longitude, gnssAlt};
-
-//     packetID++;
-//     updateData();
-
-//     if (packetID == 2){
-//       packetID = 0;
-//     }
-//   }
-// }
+        Serial.println("Data received:");
+        Serial.print("Countdown Time: "); Serial.println(radiopacket.countDown);
+        Serial.print("Hold Status: "); Serial.println(radiopacket.holdStatus);
+        Serial.print("Arm Status: "); Serial.println(radiopacket.armStatus);
+      }
+    }
+  }
+}
