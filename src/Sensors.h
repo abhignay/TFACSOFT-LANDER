@@ -124,9 +124,9 @@ void getIMUData(){
   gaxRaw = rawaxb / 9.807; // vertical acceleration in G
 
   // gyro variables
-  gx_rads = gyro.getGyroX_rads(); // rads = radian
-  gy_rads = gyro.getGyroY_rads();
-  gz_rads = gyro.getGyroZ_rads();
+  gx_rads = gyro.getGyroX_rads(); // roll
+  gy_rads = gyro.getGyroY_rads(); // pitch
+  gz_rads = gyro.getGyroZ_rads(); // yaw
 
   imutemp = accel.getTemperature_C(); // celsius, join the club 'merica
 
