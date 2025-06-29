@@ -12,10 +12,68 @@ RH_RF69 rf69(RF69_CS, RF69_INT);
 
 // telemetry  vars
 struct {
-  int countDown = 21;
-  int holdStatus;
-  int armStatus;
+  // raw imu data
+  float tlmAccX;
+  float tlmAccY;
+  float tlmAccZ;
+  float tlmGyroX;
+  float tlmGyroY;
+  float tlmGyroZ;
+
+  // imu integrated data
+  float tlmVelX;
+  float tlmVelY;
+  float tlmVelZ;
+  float tlmOriX;
+  float tlmOriY;
+  float tlmOriZ;
+
+  // baro data
+  float tlmBaroAlt;
+  float tlmBaroPres;
+  float tlmBaroTem;
+
+  // pyro shit
+  float tlmPyro1;
+  float tlmPyro2;
+
+  // gnss stuff
+  float tlmGNSSfix;
+  float tlmGNSSsats;
+  float tlmGNSSposUnc;
+  float tlmGNSSvelUnc;
+
+  // servo values
+  float tlmServXPos;
+  float tlmServXNeg;
+  float tlmServYPos;
+  float tlmServYNeg;
+  float tlmServStatus;
+
+  // tlm general
+  float tlmWDT;
+  float tlmSig;
+  float tlmRate;
+  
 } radiopacket;
+
+
+// tlm timing
+uint32_t transmitMs;
+
+void sendPackets(){
+  // tlm packet data update
+  // radiopacket.countDown = countDWN;
+  // radiopacket.holdStatus = digitalRead(holdButton);
+  // radiopacket.armStatus = digitalRead(armButton);
+  
+  // send packets
+  if (millis() - transmitMs >= 500){
+    transmitMs = millis();
+    rf69.send((uint8_t *)&radiopacket, sizeof(radiopacket));
+    rf69.waitPacketSent();
+  }
+}
 
 void recvPackets(){
   if (rf69.available()) {
@@ -27,9 +85,9 @@ void recvPackets(){
         memcpy(&radiopacket, buf, sizeof(radiopacket));  // Copy received data into struct
 
         Serial.println("Data received:");
-        Serial.print("Countdown Time: "); Serial.println(radiopacket.countDown);
-        Serial.print("Hold Status: "); Serial.println(radiopacket.holdStatus);
-        Serial.print("Arm Status: "); Serial.println(radiopacket.armStatus);
+        // Serial.print("Countdown Time: "); Serial.println(radiopacket.countDown);
+        // Serial.print("Hold Status: "); Serial.println(radiopacket.holdStatus);
+        // Serial.print("Arm Status: "); Serial.println(radiopacket.armStatus);
       }
     }
   }
