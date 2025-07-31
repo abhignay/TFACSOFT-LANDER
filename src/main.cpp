@@ -70,6 +70,7 @@ void dataUpdate(){
   getIMUData();
   getMagData();
   getOri(gx_rads, gy_rads, gz_rads);
+  getRFM69Data();
   
 
   // timing
@@ -150,7 +151,7 @@ void loop()
   }
 
   // sendGCSData();
-  recvPackets();
+  sendPackets();
   
 
   //state machine

@@ -166,7 +166,7 @@ void debiasGyro(){
 
 void getMagData(){
 
-  mag.read();
+  // mag.read();
 
   // mag variables
   magx = mag.m.x;
@@ -175,6 +175,10 @@ void getMagData(){
 
 }
 
+// rfm69 functions
+void getRFM69Data(){
+  // rfmRSSI = rf69.lastRssi();
+}
 
 // data output
 

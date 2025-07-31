@@ -3,7 +3,7 @@
 // RF69 init
 #define RF69_FREQ 434.0 // 434mhz
 #define RF69_CS 20
-#define RF69_INT 0
+#define RF69_INT 3
 
 uint8_t enc_key[] = { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
                     0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08};
@@ -33,6 +33,9 @@ struct {
   float tlmBaroPres;
   float tlmBaroTem;
 
+} radiopacket;
+
+struct {
   // pyro shit
   float tlmPyro1;
   float tlmPyro2;
@@ -51,44 +54,76 @@ struct {
   float tlmServStatus;
 
   // tlm general
-  float tlmWDT;
   float tlmSig;
-  float tlmRate;
-  
-} radiopacket;
+
+} radiopacket2;
 
 
 // tlm timing
 uint32_t transmitMs;
+uint32_t transmitMs2;
+
+void updatePackets(){
+  // raw imu data
+  radiopacket.tlmAccX = kalmanaxb;
+  radiopacket.tlmAccY = kalmanay;
+  radiopacket.tlmAccZ = kalmanaz;
+  radiopacket.tlmGyroX = gx_rads;
+  radiopacket.tlmGyroY = gy_rads;
+  radiopacket.tlmGyroZ = gz_rads;
+
+  // imu integrated data
+  radiopacket.tlmVelX = kalmanvelx;
+  radiopacket.tlmVelY = kalmanvely;
+  radiopacket.tlmVelZ = kalmanvelz;
+  radiopacket.tlmOriX = oriX;
+  radiopacket.tlmOriY = oriY;
+  radiopacket.tlmOriZ = oriZ;
+
+  // baro data
+  radiopacket.tlmBaroAlt = kalmanalt;
+  radiopacket.tlmBaroPres = pres;
+  radiopacket.tlmBaroTem = temp_C;
+
+  // pyro shit
+  radiopacket2.tlmPyro1 = py1_state;
+  radiopacket2.tlmPyro2 = py2_state;
+
+  // gnss stuff
+  radiopacket2.tlmGNSSfix = gnssFix;
+  radiopacket2.tlmGNSSsats = gnssSiv;
+  radiopacket2.tlmGNSSposUnc = gnssVertAcc;
+  radiopacket2.tlmGNSSvelUnc = gnssSpeedAcc;
+ 
+  // servo values
+  radiopacket2.tlmServXPos = 0;
+  radiopacket2.tlmServXNeg = 0;
+  radiopacket2.tlmServYPos = 0;
+  radiopacket2.tlmServYNeg = 0 ;
+  radiopacket2.tlmServStatus = 0;
+  // tlm general
+  radiopacket2.tlmSig = rfmRSSI;
+
+
+}
 
 void sendPackets(){
-  // tlm packet data update
-  // radiopacket.countDown = countDWN;
-  // radiopacket.holdStatus = digitalRead(holdButton);
-  // radiopacket.armStatus = digitalRead(armButton);
-  
+  updatePackets();
   // send packets
-  if (millis() - transmitMs >= 500){
+  if (millis() - transmitMs >= 80){
+    Serial.println("Packet sent");
     transmitMs = millis();
     rf69.send((uint8_t *)&radiopacket, sizeof(radiopacket));
     rf69.waitPacketSent();
-  }
-}
 
-void recvPackets(){
-  if (rf69.available()) {
-    // Should be a message for us now
-    uint8_t buf[RH_RF69_MAX_MESSAGE_LEN];
-    uint8_t len = sizeof(buf);
-    if (rf69.recv(buf, &len)) {
-      if (len == sizeof(radiopacket)) {  // Ensure correct size
-        memcpy(&radiopacket, buf, sizeof(radiopacket));  // Copy received data into struct
+    
+    // rf69.send((uint8_t *)&radiopacket2, sizeof(radiopacket2));
+    // rf69.waitPacketSent();
 
-        Serial.println("Data received:");
-        // Serial.print("Countdown Time: "); Serial.println(radiopacket.countDown);
-        // Serial.print("Hold Status: "); Serial.println(radiopacket.holdStatus);
-        // Serial.print("Arm Status: "); Serial.println(radiopacket.armStatus);
-      }
-    }
   }
+  // if(millis() - transmitMs2 >= 720){
+  //   transmitMs2 = millis();
+  //   rf69.send((uint8_t *)&radiopacket2, sizeof(radiopacket2));
+  //   rf69.waitPacketSent();
+  // }
 }

@@ -78,11 +78,17 @@ float delT;
 unsigned long currTime;
 unsigned long prevTime;
 
+float watchDogTimer;
+
 uint32_t GCSms;
 uint32_t dataMillis;
 uint32_t OriMillis;
 uint32_t altUpdateMillis = millis();
 uint32_t initMS;
+
+
+// telemetry radio 
+int rfmRSSI;
 
 // misc
 float imutemp;
