@@ -107,6 +107,52 @@ void updatePackets(){
 
 }
 
+void updatePackets(){
+  // raw imu data
+  radiopacket.tlmAccX = kalmanaxb;
+  radiopacket.tlmAccY = kalmanay;
+  radiopacket.tlmAccZ = kalmanaz;
+  radiopacket.tlmGyroX = gx_rads;
+  radiopacket.tlmGyroY = gy_rads;
+  radiopacket.tlmGyroZ = gz_rads;
+
+  // imu integrated data
+  radiopacket.tlmVelX = kalmanvelx;
+  radiopacket.tlmVelY = kalmanvely;
+  radiopacket.tlmVelZ = kalmanvelz;
+  radiopacket.tlmOriX = oriX;
+  radiopacket.tlmOriY = oriY;
+  radiopacket.tlmOriZ = oriZ;
+
+  // baro data
+  radiopacket.tlmBaroAlt = kalmanalt;
+  radiopacket.tlmBaroPres = pres;
+  radiopacket.tlmBaroTem = temp_C;
+
+  // pyro shit
+  radiopacket.tlmPyro1 = py1_state;
+  radiopacket.tlmPyro2 = py2_state;
+
+  // gnss stuff
+  radiopacket.tlmGNSSfix = gnssFix;
+  radiopacket.tlmGNSSsats = gnssSiv;
+  radiopacket.tlmGNSSposUnc;
+  radiopacket.tlmGNSSvelUnc;
+ 
+  // servo values
+  radiopacket.tlmServXPos;
+  radiopacket.tlmServXNeg;
+  radiopacket.tlmServYPos;
+  radiopacket.tlmServYNeg;
+  radiopacket.tlmServStatus;
+
+  // tlm general
+  radiopacket.tlmWDT;
+  radiopacket.tlmSig;
+  radiopacket.tlmRate;
+
+}
+
 void sendPackets(){
   updatePackets();
   // send packets
