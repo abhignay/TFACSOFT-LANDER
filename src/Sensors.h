@@ -2,7 +2,7 @@
 #include <BMI088.h>
 #include <MS56XX.h>
 #include <LIS3MDL.h>
-
+#include <TFLI2C.h>
 
 // declaring sensor objects
 Bmi088Accel accel(Wire,0x18); // accel
@@ -10,7 +10,7 @@ Bmi088Gyro gyro(Wire,0x68);  //gyro
 MS56XX MSXX(MS56XX_ADDR_LOW, MS5607); // baro
 LIS3MDL mag;
 SFE_UBLOX_GNSS gnss;
-
+TFLI2C lidar;
 
 // gnss funcs
 void getGNSSData(UBX_NAV_PVT_data_t *ubxDataStruct)
@@ -173,6 +173,14 @@ void getMagData(){
   magy = mag.m.y;
   magz = mag.m.z;
 
+}
+
+// lidar functions
+
+int16_t  tfAddr = TFL_DEF_ADR;
+
+void getLiDarData(){
+  lidar.getData(lidarAlt, tfAddr);
 }
 
 // rfm69 functions

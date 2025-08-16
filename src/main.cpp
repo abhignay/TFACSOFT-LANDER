@@ -69,6 +69,7 @@ void dataUpdate(){
   getBaroData();
   getIMUData();
   getMagData();
+  getLiDarData();
   getOri(gx_rads, gy_rads, gz_rads);
   getRFM69Data();
   
@@ -151,7 +152,7 @@ void loop()
   }
 
   // sendGCSData();
-  sendPackets();
+  // sendPackets();
   
 
   //state machine

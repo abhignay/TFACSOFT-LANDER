@@ -68,6 +68,9 @@ float gnssVertAcc;
 float gnssHorAcc;
 float gnssSpeedAcc;
 
+// lidar variables
+int16_t  lidarAlt;
+
 // timing
 float ontime; 
 float flightTime;
