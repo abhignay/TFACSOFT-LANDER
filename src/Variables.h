@@ -64,9 +64,8 @@ int gnssSec;
 int gnssMonth;
 float pDOP;
 int gnssFix;
-float gnssVertAcc;
-float gnssHorAcc;
-float gnssSpeedAcc;
+float gnssPosUnc;
+float gnssVelUnc;
 
 // lidar variables
 int16_t  lidarAlt;
@@ -93,17 +92,33 @@ uint32_t initMS;
 // telemetry radio 
 int rfmRSSI;
 
-// misc
-float imutemp;
+// integrated data
+
 float intvelx;
 float intrawvelx;
 float intrawvely;
 float intrawvelz;
 
+float inertposX;
+float inertposY;
+float inertposZ;
+
+// misc
+float imutemp;
+
 int py1_state;
 int py2_state;
 
+float bVolt;
+
 int gyroBiasedOnce = 0;
+
+// servo
+int servoStatus;
+int servXpos;
+int servXneg;
+int servYpos;
+int servYneg;
 
 // covariance variables for testing
 float covarianceax;

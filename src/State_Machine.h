@@ -7,6 +7,10 @@
   We are waiting for the rocket to liftoff, we know that we have lifted off 
   if accel x reading filtered passes 2G.
 
+  State2 - FLIGHT - Read data from Accel, Gyro, Baro, Mag after 
+  it goes through a kalman filter and log it to flash chip at 50 hz. 
+  Buzzer tone beeping + white color blinking. checks if motor has burned out
+
   State2 - POW_FLIGHT - Read data from Accel, Gyro, Baro, Mag after 
   it goes through a kalman filter and log it to flash chip at 50 hz. 
   Buzzer tone beeping + white color blinking. checks if motor has burned out

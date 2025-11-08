@@ -38,12 +38,10 @@ void getGNSSData(UBX_NAV_PVT_data_t *ubxDataStruct)
   pDOP = pDOP / 100.0;
   gnssFix = ubxDataStruct->fixType;
 
-  gnssVertAcc = ubxDataStruct->vAcc;
-  gnssVertAcc = gnssVertAcc/1000;
-  gnssHorAcc = ubxDataStruct->hAcc;
-  gnssHorAcc = gnssHorAcc/1000;
-  gnssSpeedAcc = ubxDataStruct->sAcc;
-  gnssSpeedAcc = gnssSpeedAcc/1000;
+  gnssPosUnc = ubxDataStruct->vAcc;
+  gnssPosUnc = gnssPosUnc/1000;
+  gnssVelUnc = ubxDataStruct->sAcc;
+  gnssVelUnc = gnssVelUnc/1000;
 }
 
 void gnssData(){
@@ -59,8 +57,8 @@ void beginSensors(){
   gyro.begin();
   MSXX.begin();
   MSXX.configBaro(BARO_PRESS_D1_OSR_4096, BARO_TEMP_D2_OSR_4096);
-  mag.init();
-  mag.enableDefault();
+  // mag.init();
+  // mag.enableDefault();
 
   // starting GNSS
   gnss.begin();
@@ -184,44 +182,100 @@ void getLiDarData(){
 }
 
 // rfm69 functions
-void getRFM69Data(){
-  // rfmRSSI = rf69.lastRssi();
-}
+// void getRFM69Data(){
+//   rfmRSSI = rf69.lastRssi();
+// }
+
+
 
 // data output
 
 void sendGCSData(){
-  if (millis() - GCSms >= 200){
+  if (millis() - GCSms >= 150){
     GCSms = millis();
 
     Serial.print(kalmanaxb);
     Serial.print(", ");
-    Serial.print(kalmanvelx);
+    Serial.print(kalmanay);
     Serial.print(", ");
-    Serial.print(int(ontime));
+    Serial.print(kalmanaz);
     Serial.print(", ");
-    Serial.print(int(flightTime));
+    Serial.print(gx_rads);
     Serial.print(", ");
-    Serial.print(kalmanalt);
+    Serial.print(gy_rads);
+    Serial.print(", ");
+    Serial.print(gz_rads);
     Serial.print(", ");
     Serial.print(temp_C);
     Serial.print(", ");
-    Serial.print(state);
+    Serial.print(kalmanalt);
     Serial.print(", ");
     Serial.print(py1_state);
     Serial.print(", ");
     Serial.print(py2_state);
     Serial.print(", ");
-    Serial.print(gnssSiv);
-    Serial.print(", ");
-    Serial.print(pDOP);
-    Serial.print(", ");
     Serial.print(gnssFix);
     Serial.print(", ");
-    Serial.print(latitude,7);
+    Serial.print(0);
     Serial.print(", ");
-    Serial.print(longitude,7);
+    Serial.print(0);
     Serial.print(", ");
-    Serial.println(gnssAlt);
+    Serial.print(0);
+    Serial.print(", ");
+    Serial.print(bVolt);
+    Serial.print(", ");
+    Serial.print(kalmanvelx);
+    Serial.print(", ");
+    Serial.print(kalmanvely);
+    Serial.print(", ");
+    Serial.print(kalmanvelz);
+    Serial.print(", ");
+    Serial.print(oriX);
+    Serial.print(", ");
+    Serial.print(oriY);
+    Serial.print(", ");
+    Serial.print(oriZ);
+    Serial.print(", ");
+    Serial.print(pres);
+    Serial.print(", ");
+    Serial.print(lidarAlt);
+    Serial.print(", ");
+    Serial.print(py2_state);
+    Serial.print(", ");
+    Serial.print(gnssSiv);
+    Serial.print(", ");
+    Serial.print(inertposX);
+    Serial.print(", ");
+    Serial.print(inertposY);
+    Serial.print(", ");
+    Serial.print(inertposZ);
+    Serial.print(", ");
+    Serial.print(state);
+    Serial.print(", ");
+    Serial.print(watchDogTimer);
+    Serial.print(", ");
+    Serial.print(intontme);
+    Serial.print(", ");
+    Serial.print(intFltTme);
+    Serial.print(", ");
+    Serial.print(0);
+    Serial.print(", ");
+    Serial.print(rfmRSSI);
+    Serial.print(", ");
+    Serial.print(intFltTme);
+    Serial.print(", ");
+    Serial.print(gnssPosUnc);
+    Serial.print(", ");
+    Serial.print(gnssVelUnc);
+    Serial.print(", ");
+    Serial.print(servoStatus);
+    Serial.print(", ");
+    Serial.print(servXpos);
+    Serial.print(", ");
+    Serial.print(servYpos);
+    Serial.print(", ");
+    Serial.print(servXneg);
+    Serial.print(", ");
+    Serial.println(servYneg);
   }
 }

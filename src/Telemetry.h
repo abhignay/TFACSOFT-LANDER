@@ -32,6 +32,7 @@ struct {
   float tlmBaroAlt;
   float tlmBaroPres;
   float tlmBaroTem;
+  int16_t  tlmLidarAlt;
 
 } radiopacket;
 
@@ -55,6 +56,7 @@ struct {
 
   // tlm general
   float tlmSig;
+  int tlmState;
 
 } radiopacket2;
 
@@ -84,6 +86,7 @@ void updatePackets(){
   radiopacket.tlmBaroAlt = kalmanalt;
   radiopacket.tlmBaroPres = pres;
   radiopacket.tlmBaroTem = temp_C;
+  radiopacket.tlmLidarAlt = lidarAlt;
 
   // pyro shit
   radiopacket2.tlmPyro1 = py1_state;
@@ -92,8 +95,8 @@ void updatePackets(){
   // gnss stuff
   radiopacket2.tlmGNSSfix = gnssFix;
   radiopacket2.tlmGNSSsats = gnssSiv;
-  radiopacket2.tlmGNSSposUnc = gnssVertAcc;
-  radiopacket2.tlmGNSSvelUnc = gnssSpeedAcc;
+  radiopacket2.tlmGNSSposUnc = gnssPosUnc;
+  radiopacket2.tlmGNSSvelUnc = gnssVelUnc;
  
   // servo values
   radiopacket2.tlmServXPos = 0;
@@ -111,7 +114,7 @@ void sendPackets(){
   updatePackets();
   
   // sending packet 1
-  if (millis() - transmitMs >= 80){
+  if (millis() - transmitMs >= 200){
     Serial.println("Packet sent");
     transmitMs = millis();
     rf69.send((uint8_t *)&radiopacket, sizeof(radiopacket));
@@ -119,7 +122,7 @@ void sendPackets(){
   }
 
   // sending packet 2
-  if(millis() - transmitMs2 >= 85){
+  if(millis() - transmitMs2 >= 205){
     transmitMs2 = millis();
     rf69.send((uint8_t *)&radiopacket2, sizeof(radiopacket2));
     rf69.waitPacketSent(0);

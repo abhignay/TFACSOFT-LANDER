@@ -44,10 +44,10 @@ void setup()
   ServoYMinus.attach(5);
 
   // Telemetry Initialize
-  rf69.init();
-  rf69.setFrequency(RF69_FREQ);
-  rf69.setTxPower(20, true);
-  rf69.setEncryptionKey(enc_key);
+  // rf69.init();
+  // rf69.setFrequency(RF69_FREQ);
+  // rf69.setTxPower(20, true);
+  // rf69.setEncryptionKey(enc_key);
 
   // starting memory devices
   SD.begin(sd_cs);
@@ -68,10 +68,10 @@ void dataUpdate(){
   gnssData();
   getBaroData();
   getIMUData();
-  getMagData();
-  getLiDarData();
+  // getMagData();
+  // getLiDarData();
   getOri(gx_rads, gy_rads, gz_rads);
-  getRFM69Data();
+  // getRFM69Data();
   
 
   // timing
@@ -151,7 +151,7 @@ void loop()
     dataUpdate(); // creates and updates the data variables
   }
 
-  // sendGCSData();
+  sendGCSData();
   // sendPackets();
   
 
@@ -160,14 +160,13 @@ void loop()
     led_init();
     initialize(initMS);
     debiasBaro();
-    // debiasGyro();
+    debiasGyro();
     pyro_low(pyro1, pyro2); 
     ori.zero();
   }
   else if (state == IDLE){ // waiting for launch 
     launchdetect(gaxRaw);
     led_pad_idle(); 
-    printOri();
     SlowDataLog(state);
     // getOri(gx_rads, gy_rads, gz_rads);
   } 

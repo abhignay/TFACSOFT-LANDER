@@ -56,7 +56,6 @@ struct flashDataType{
   int UTCHour;
   int UTCSec;
   int UTCMonth;
-  float gnssHorizontalAcc;
   float gnssVerticalAcc;
   float gnssSpeedAcc_ms;
   float PDOP;
@@ -187,9 +186,8 @@ void writeHeader() {
   file.print(F(",GNSS_Hour_UTC"));
   file.print(F(",GNSS_Minute_UTC"));
   file.print(F(",GNSS_Second_UTC"));
-  file.print(F(",GNSS_Hor_Acc_m"));
   file.print(F(",GNSS_Vert_Acc_m"));
-  file.print(F(",GNSS_Speed_Acc_m_s"));
+  file.print(F(",GNSS_Vel_Acc_m_s"));
   file.print(F(",GNSS_pDOP"));
   file.print(F(",GNSS_Fix"));
 
@@ -315,8 +313,6 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.UTCSec );
         file.print( "," );
-        file.print( flashData.gnssHorizontalAcc );
-        file.print( "," );
         file.print( flashData.gnssVerticalAcc );
         file.print( "," );
         file.print( flashData.gnssSpeedAcc_ms );
@@ -426,9 +422,8 @@ void updateFlashData(int state){
   flashData.UTCHour = gnssHour;
   flashData.UTCMinute = gnssMinute;
   flashData.UTCSec = gnssSec;
-  flashData.gnssHorizontalAcc = gnssHorAcc;
-  flashData.gnssVerticalAcc = gnssVertAcc;
-  flashData.gnssSpeedAcc_ms = gnssSpeedAcc;
+  flashData.gnssVerticalAcc = gnssPosUnc;
+  flashData.gnssSpeedAcc_ms = gnssVelUnc;
   flashData.PDOP = pDOP;
   flashData.gnssTypeFix = gnssFix;
 
