@@ -13,16 +13,11 @@
 #include <Telemetry.h>
 #include <PWMServo.h>
 #include <GNC.h>
+#include <System.h>
 
 // declaring pyro pins
 int pyro1 = 22; // 22
 int pyro2 = 23; // 23
-
-// declaring servos
-PWMServo ServoXPlus;
-PWMServo ServoXMinus;
-PWMServo ServoYPlus;
-PWMServo ServoYMinus;
 
 
 void setup() 
@@ -36,12 +31,6 @@ void setup()
   // starting pyros
   pinMode (pyro1, OUTPUT);
   pinMode (pyro2, OUTPUT);
-
-  // Servo Initialize
-  ServoXPlus.attach(8);
-  ServoXMinus.attach(7);
-  ServoYPlus.attach(6);
-  ServoYMinus.attach(5);
 
   // Telemetry Initialize
   // rf69.init();
@@ -57,6 +46,14 @@ void setup()
   openFlashFile();
 
   writeHeader();
+
+  // Servo Initialize
+  ServoXPlus.attach(6);
+  ServoXMinus.attach(8);
+  ServoYPlus.attach(5);
+  ServoYMinus.attach(7);
+
+  centerServo();
 
   thisLoopMicros = lastOriUpdate = micros();
 }
@@ -153,6 +150,7 @@ void loop()
 
   sendGCSData();
   // sendPackets();
+  servoStartup();
   
 
   //state machine
@@ -161,40 +159,29 @@ void loop()
     initialize(initMS);
     debiasBaro();
     debiasGyro();
-    pyro_low(pyro1, pyro2); 
-    ori.zero();
+    
+    pyro_low(pyro1, pyro2);
+    ori.zero(); 
   }
   else if (state == IDLE){ // waiting for launch 
-    launchdetect(gaxRaw);
+    waitForLiftoff(commandState);
     led_pad_idle(); 
-    SlowDataLog(state);
-    // getOri(gx_rads, gy_rads, gz_rads);
+    // SlowDataLog(state);
   } 
-  else if (state == POW_FLIGHT){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee
+  else if (state == TAKEOFF){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee
     led_pow_flight();
-    dataLog(state);
-    motorBurnout(kalmanaxb);
+    // dataLog(state);
+    hoveringAltReached(lidarAlt);
   }
-  else if (state == COAST){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
+  else if (state == HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
+    abortHover(commandState);
     led_coast();
-    dataLog(state);
-    apogee(kalmanalt, prev_alt);
+    // dataLog(state);
+    hoverComplete(flightTime);
   }
   else if (state == DESCENT){ // we have reached apogee deploy drogue parachute
     led_descent();
-    dataLog(state); 
-    depMain(pyro1);
-    checkForUnder200(kalmanalt);
-  }
-  else if (state == DEPLOYMAIN){ // deploy main parachute, switch to UNDER_200M
-    led_deploymain();
-    depMain(pyro2);
-    isMainFired();
-  }
-  else if (state == UNDER_200M){ // under 200m, check if altitude less than 5m
-    led_under200m();
-    landed_check(kalmanalt);
-    fastDataLog(state);
+    // dataLog(state); 
   }
   else if (state == LANDED){ // we have landed transferring data from flash to micro sd
     led_landed();

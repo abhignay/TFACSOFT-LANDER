@@ -3,40 +3,30 @@
 /* States :-
   State0 - INIT - Initialize and debias all sensors
 
-  State1 - IDLE - Beep buzzer at tone + green light blinking. 
-  We are waiting for the rocket to liftoff, we know that we have lifted off 
-  if accel x reading filtered passes 2G.
+  State1 - IDLE - Beep buzzer at tone + green light blinking. We are waiting for a GCS command to lift off the craft
 
-  State2 - FLIGHT - Read data from Accel, Gyro, Baro, Mag after 
-  it goes through a kalman filter and log it to flash chip at 50 hz. 
-  Buzzer tone beeping + white color blinking. checks if motor has burned out
+  State2 - TAKEOFF - Raise the craft at 1m/s to the set altitude
+  once reached switch to HOVER
 
-  State2 - POW_FLIGHT - Read data from Accel, Gyro, Baro, Mag after 
-  it goes through a kalman filter and log it to flash chip at 50 hz. 
-  Buzzer tone beeping + white color blinking. checks if motor has burned out
+  State3 - HOVER - At our desired altitude, hold altitude, attitude and position
+  
+  State4 - ABORT - If there is any anomaly during flight, the GCS operator will send an abort command from the GCS,
+  vehicle will ignore hover time and immediately descend and land
 
-  State3 - COAST - Checks if apogee is reached, buzzer tone + cyan blue blinking led
+  State5 - DESCENT  - after a set period of time, lower the craft to ground level
 
-  State4 - DESCENT  - if apogee is reached then deploy drogue, checks if altitude under 200m. blue flashing light + buzzer
+  State6 - LANDED - move all data from flash chip to sd card. yellow
 
-  State5 - DEPLOYMAIN - if apogee = 200m (variable based on flight) then deploy main parachute, then switch to UNDER_200M
-
-  State6 - UNDER_200M - higher data logging rate, checks if altitude under 5m switches to landed. orange led + buzzer
-
-  State7 - LANDED - move all data from flash chip to sd card. yellow
-
-  State8 - PARTY - cycle through an rgb with happy buzzer tones!
+  State7 - PARTY - cycle through an rgb with happy buzzer tones!
 */
 
 // state machine
 enum FlightState{
   INIT,
   IDLE,
-  POW_FLIGHT,
-  COAST,
+  TAKEOFF,
+  HOVER,
   DESCENT,
-  DEPLOYMAIN,
-  UNDER_200M,
   LANDED,
   PARTY
 };
@@ -74,90 +64,40 @@ void pyro_low(int pyro1, int pyro2){
 
 // IDLE state funcs
 unsigned long launchtime;
-void launchdetect(float accG){
-  if (accG > launchthresh){ // if we are accelerating above 2Gs for over 0.5 seconds then only we have launched 
-    state = POW_FLIGHT;
+
+void waitForLiftoff(float liftoffSig){
+  if (liftoffSig == 0.45){ // check this
+    state = TAKEOFF;
     launchtime = millis();
 
-    Serial.println("Launch Detected!");
-    Serial.println("Now switching to powered flight...");
+    Serial.println("Launch Commanded!");
+    Serial.println("Proceeding to Takeoff...");
     Serial.println(); // dummy print
   }
 }
 
-// POW_FLIGHT state func
-void motorBurnout(float acc){
-  if (acc <= 1){
-    state = COAST;
+// TAKEOFF state func
+void hoveringAltReached(float altitude){
+  if (altitude >= 1){
+    state = HOVER;
   }
 }
 
-// COAST state func
-void apogee (float alt, float prev_alt){
-  if (prev_alt - alt > descentthresh){
+// HOVER state func
+void hoverComplete(float fltTime){
+  if (fltTime > 30){
+    state = DESCENT;
+  }
+}
+
+// ABORT state func
+void abortHover(int abortCommand){
+  if (abortCommand == 0xAF){
     state = DESCENT;
   }
 }
 
 // DESCENT state func
-bool firingStatus = false;
-unsigned long fireTime;
-
-void depDrogue(int py1){
-  if (firingStatus == false && fireTime == 0)
-  {
-    //Fire pyro charge
-    fireTime = millis();
-    firingStatus = true;
-    digitalWrite(py1, HIGH);
-  }
-
-  if (firingStatus == true && millis() - fireTime >= fire_length)
-  {
-    //Stop pyro charge
-    digitalWrite(py1, LOW);
-    firingStatus = false;
-  }
-}
-
-void checkForUnder200(float alt){ // basically just checking if our altitude is less than 200m
-  if (alt <= 200){
-    state = DEPLOYMAIN;
-  }
-}
-
-
-//DEPLOYMAIN state funcs
-bool mainfiringStatus = false;
-unsigned long mainFireTime;
-int mainfired = 0;
-
-void depMain(int py2){
-  if (mainfiringStatus == false && mainFireTime == 0)
-  {
-    //Fire pyro charge
-    mainFireTime = millis();
-    mainfiringStatus = true;
-    digitalWrite(py2, HIGH);
-  }
-
-  if (mainfiringStatus == true && millis() - mainFireTime >= fire_length)
-  {
-    //Stop pyro charge
-    digitalWrite(py2, LOW);
-    mainfiringStatus = false;
-    mainfired = 1;
-  }
-}
-
-void isMainFired(){
-  if (mainfired == 1){
-    state = UNDER_200M;
-  }
-}
-
-
-//UNDER_200M state funcs
 
 unsigned long landedtimecheck;
 
@@ -196,4 +136,28 @@ void offCamera(int py1, int py2){
     }
   }
 
+}
+
+// general functions
+
+bool mainfiringStatus = false;
+unsigned long mainFireTime;
+int mainfired = 0;
+
+void firePyro(int py2){
+  if (mainfiringStatus == false && mainFireTime == 0)
+  {
+    //Fire pyro charge
+    mainFireTime = millis();
+    mainfiringStatus = true;
+    digitalWrite(py2, HIGH);
+  }
+
+  if (mainfiringStatus == true && millis() - mainFireTime >= fire_length)
+  {
+    //Stop pyro charge
+    digitalWrite(py2, LOW);
+    mainfiringStatus = false;
+    mainfired = 1;
+  }
 }

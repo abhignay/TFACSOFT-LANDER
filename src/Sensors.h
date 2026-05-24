@@ -145,15 +145,15 @@ void getIMUData(){
 void debiasGyro(){
   if (ontime >= 10000){
     if (gyroBiasedOnce != 1){
-      for (int x = 0; x < 3001; x++){
+      for (int x = 0; x < 6001; x++){
         gx_Bias = gx_Bias + gx_rads;
         gy_Bias = gy_Bias + gy_rads;
         gz_Bias = gz_Bias + gz_rads;
       }
 
-      gx_Bias = gx_Bias / 3000;
-      gy_Bias = gy_Bias / 3000;
-      gz_Bias = gz_Bias / 3000;
+      gx_Bias = gx_Bias / 6000;
+      gy_Bias = gy_Bias / 6000;
+      gz_Bias = gz_Bias / 6000;
 
       gyroBiasedOnce = 1;
     }
@@ -164,7 +164,7 @@ void debiasGyro(){
 
 void getMagData(){
 
-  // mag.read();
+  mag.read();
 
   // mag variables
   magx = mag.m.x;
@@ -187,11 +187,10 @@ void getLiDarData(){
 // }
 
 
-
 // data output
 
 void sendGCSData(){
-  if (millis() - GCSms >= 150){
+  if (millis() - GCSms >= 200){
     GCSms = millis();
 
     Serial.print(kalmanaxb);
@@ -206,24 +205,6 @@ void sendGCSData(){
     Serial.print(", ");
     Serial.print(gz_rads);
     Serial.print(", ");
-    Serial.print(temp_C);
-    Serial.print(", ");
-    Serial.print(kalmanalt);
-    Serial.print(", ");
-    Serial.print(py1_state);
-    Serial.print(", ");
-    Serial.print(py2_state);
-    Serial.print(", ");
-    Serial.print(gnssFix);
-    Serial.print(", ");
-    Serial.print(0);
-    Serial.print(", ");
-    Serial.print(0);
-    Serial.print(", ");
-    Serial.print(0);
-    Serial.print(", ");
-    Serial.print(bVolt);
-    Serial.print(", ");
     Serial.print(kalmanvelx);
     Serial.print(", ");
     Serial.print(kalmanvely);
@@ -236,46 +217,80 @@ void sendGCSData(){
     Serial.print(", ");
     Serial.print(oriZ);
     Serial.print(", ");
+
+    Serial.print(kalmanalt);
+    Serial.print(", ");
     Serial.print(pres);
+    Serial.print(", ");
+    Serial.print(temp_C);
     Serial.print(", ");
     Serial.print(lidarAlt);
     Serial.print(", ");
+
+    Serial.print(py1_state);
+    Serial.print(", ");
     Serial.print(py2_state);
     Serial.print(", ");
+
+    Serial.print(gnssFix);
+    Serial.print(", ");
     Serial.print(gnssSiv);
-    Serial.print(", ");
-    Serial.print(inertposX);
-    Serial.print(", ");
-    Serial.print(inertposY);
-    Serial.print(", ");
-    Serial.print(inertposZ);
-    Serial.print(", ");
-    Serial.print(state);
-    Serial.print(", ");
-    Serial.print(watchDogTimer);
-    Serial.print(", ");
-    Serial.print(intontme);
-    Serial.print(", ");
-    Serial.print(intFltTme);
-    Serial.print(", ");
-    Serial.print(0);
-    Serial.print(", ");
-    Serial.print(rfmRSSI);
-    Serial.print(", ");
-    Serial.print(intFltTme);
     Serial.print(", ");
     Serial.print(gnssPosUnc);
     Serial.print(", ");
     Serial.print(gnssVelUnc);
     Serial.print(", ");
-    Serial.print(servoStatus);
-    Serial.print(", ");
+
     Serial.print(servXpos);
     Serial.print(", ");
     Serial.print(servYpos);
     Serial.print(", ");
     Serial.print(servXneg);
     Serial.print(", ");
-    Serial.println(servYneg);
+    Serial.print(servYneg);
+    Serial.print(", ");
+    Serial.print(servoStatus);
+    Serial.print(", ");
+
+    Serial.print(rfmRSSI);
+    Serial.print(", ");
+    Serial.print(state);
+    Serial.print(", ");
+    Serial.print(0);
+    Serial.print(", ");
+    Serial.print(flightTime);
+    Serial.print(", ");
+    Serial.print(ontime);
+    Serial.print(", ");
+    Serial.print(5);
+    Serial.print(", ");
+    Serial.println(ESC_Throttle);
+
+
+    // Serial.print(state);
+    // Serial.print(", ");
+    // Serial.print(watchDogTimer);
+    // Serial.print(", ");
+    // Serial.print(intontme);
+    // Serial.print(", ");
+    // Serial.print(intFltTme);
+    // Serial.print(", ");
+    // Serial.print(0);
+    // Serial.print(", ");
+    // Serial.print(rfmRSSI);
+    // Serial.print(", ");
+    
+    // Serial.print(", ");
+    // Serial.print(ESC_Throttle);
+    // Serial.print(", ");
+    // Serial.print(servoStatus);
+    // Serial.print(", ");
+    // Serial.print(servXpos);
+    // Serial.print(", ");
+    // Serial.print(servYpos);
+    // Serial.print(", ");
+    // Serial.print(servXneg);
+    // Serial.print(", ");
+    // Serial.println(servYneg);
   }
 }

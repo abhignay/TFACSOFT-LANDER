@@ -3,7 +3,7 @@
 // RF69 init
 #define RF69_FREQ 434.0 // 434mhz
 #define RF69_CS 20 // cs pin in SPI jst header
-#define RF69_INT 3 // Z- Pin, M0 on LoRa header
+#define RF69_INT 0 // RX Pin in UART jst header
 
 uint8_t enc_key[] = { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
                     0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08};
@@ -28,11 +28,11 @@ struct {
   float tlmOriY;
   float tlmOriZ;
 
-  // baro data
+  // baro/alt data
   float tlmBaroAlt;
   float tlmBaroPres;
   float tlmBaroTem;
-  int16_t  tlmLidarAlt;
+  int16_t tlmLidarAlt;
 
 } radiopacket;
 
@@ -104,8 +104,10 @@ void updatePackets(){
   radiopacket2.tlmServYPos = 0;
   radiopacket2.tlmServYNeg = 0 ;
   radiopacket2.tlmServStatus = 0;
+
   // tlm general
   radiopacket2.tlmSig = rfmRSSI;
+  radiopacket2.tlmState = commandState;
 
 
 }
@@ -122,7 +124,7 @@ void sendPackets(){
   }
 
   // sending packet 2
-  if(millis() - transmitMs2 >= 205){
+  if(millis() - transmitMs2 >= 209){
     transmitMs2 = millis();
     rf69.send((uint8_t *)&radiopacket2, sizeof(radiopacket2));
     rf69.waitPacketSent(0);

@@ -93,7 +93,6 @@ uint32_t initMS;
 int rfmRSSI;
 
 // integrated data
-
 float intvelx;
 float intrawvelx;
 float intrawvely;
@@ -119,6 +118,12 @@ int servXpos;
 int servXneg;
 int servYpos;
 int servYneg;
+
+// esc stuff
+int ESC_Throttle;
+
+// ground control general
+int commandState;
 
 // covariance variables for testing
 float covarianceax;

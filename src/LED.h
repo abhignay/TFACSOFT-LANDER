@@ -4,7 +4,7 @@
 #define PIN 2
 Adafruit_NeoPixel led = Adafruit_NeoPixel(1, PIN);
 
-int buzzer = 5; // buzzer pin is 15
+int buzzer = 15; // buzzer pin is 15
 unsigned long lastPeriodStart; // just defining the variables for the buzzer to beep without delay
 const int onDuration = 500;
 const int periodDuration = 1000;
@@ -92,14 +92,14 @@ void led_descent(){
     }
 }
 
-void led_deploymain(){
+void led_abort(){
     led.begin();
     led.show();
     led.setBrightness(75);
     pinMode(buzzer, OUTPUT);
 
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
-    led.setPixelColor( 0, blink * 110, blink * 110, blink * 55); // blue
+    led.setPixelColor( 0, blink * 255, blink * 0, blink * 0); // red
     led.show();
     
     if (millis()- lastPeriodStart >= periodDuration){
