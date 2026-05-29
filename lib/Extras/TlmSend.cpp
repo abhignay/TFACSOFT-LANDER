@@ -1,264 +1,310 @@
-  // ================================================================
-  //  RFM69 BURST TRANSMITTER — non-blocking, queue-based
-  //
-  //  All structs are registered in ONE array.
-  //  Adding a new struct = one line.
-  //  No waitPacketSent(), no delay(), no blocking anywhere.
-  //  Polls radio.mode() to detect TX complete.
-  // ================================================================
-  #include <Arduino.h>
-  #include <RH_RF69.h>
+// ================================================================
+//  RFM69 BURST TRANSMITTER — with uplink command receive
+//  Non-blocking throughout.
+// ================================================================
 
-  // ----------------------------------------------------------------
-  //  Pins / radio config
-  // ----------------------------------------------------------------
-  #define RF69_FREQ   434.0
-  #define RF69_CS      20
-  #define RF69_INT      3
-  #define TX_POWER     20    // dBm; set true below for HCW variant
+#include <RH_RF69.h>
 
-  uint8_t enc_key[] = {
-    0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
-    0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08
-  };
+// ----------------------------------------------------------------
+//  Pins / radio config
+// ----------------------------------------------------------------
+#define RF69_FREQ   434.0
+#define RF69_CS      20
+#define RF69_INT      3
+#define TX_POWER     20
 
-  RH_RF69 rf69(RF69_CS, RF69_INT);
+uint8_t enc_key[] = {
+  0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
+  0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08
+};
 
-  // ----------------------------------------------------------------
-  //  Burst timing
-  // ----------------------------------------------------------------
-  #define BURST_INTERVAL_MS   200   // how often to send the full burst
-  #define INTER_PACKET_GAP_MS   5   // non-blocking gap between packets
-                                    // keeps the receiver's FIFO from
-                                    // being hammered back-to-back
+RH_RF69 rf69(RF69_CS, RF69_INT);
 
-  // ================================================================
-  //  YOUR STRUCTS
-  //  #pragma pack(1) removes compiler padding so sizeof is exact
-  //  and byte layout is identical on transmitter and receiver.
-  // ================================================================
+// ----------------------------------------------------------------
+//  Burst timing
+// ----------------------------------------------------------------
+#define BURST_INTERVAL_MS    200
+#define INTER_PACKET_GAP_MS    5
 
-  #pragma pack(push, 1)
+// ================================================================
+//  DOWNLINK STRUCTS  (transmitter → receiver)
+// ================================================================
+#pragma pack(push, 1)
 
-  struct {
-    float tlmAccX,  tlmAccY,  tlmAccZ;
-    float tlmGyroX, tlmGyroY, tlmGyroZ;
-    float tlmVelX,  tlmVelY,  tlmVelZ;
-    float tlmOriX,  tlmOriY,  tlmOriZ;
-    float tlmBaroAlt, tlmBaroPres, tlmBaroTem;
-    // 15 × 4 = 60 bytes — right at the RFM69 limit.
-    // If you add a field here, move one to radiopacket2.
-  } radiopacket;
+struct Packet1_t {
+  float tlmAccX,  tlmAccY,  tlmAccZ;
+  float tlmGyroX, tlmGyroY, tlmGyroZ;
+  float tlmVelX,  tlmVelY,  tlmVelZ;
+  float tlmOriX,  tlmOriY,  tlmOriZ;
+  float tlmBaroAlt, tlmBaroPres, tlmBaroTem;
+  // 15 × 4 = 60 bytes — at the hard limit, do not add fields here
+} radiopacket;
 
-  struct {
-    float tlmPyro1, tlmPyro2;
-    float tlmGNSSfix, tlmGNSSsats, tlmGNSSposUnc, tlmGNSSvelUnc;
-    float tlmServXPos, tlmServXNeg, tlmServYPos, tlmServYNeg;
-    float tlmServStatus;
-    float tlmSig;
-    // 12 × 4 = 48 bytes
-  } radiopacket2;
+struct Packet2_t {
+  float tlmPyro1, tlmPyro2;
+  float tlmGNSSfix, tlmGNSSsats, tlmGNSSposUnc, tlmGNSSvelUnc;
+  float tlmServXPos, tlmServXNeg, tlmServYPos, tlmServYNeg;
+  float tlmServStatus;
+  float tlmSig;
+  float tlmVbat;
+  // 13 × 4 = 52 bytes
+} radiopacket2;
 
-  struct {
-    int16_t tlmLidarAlt;
-    int32_t tlmState;      // use int32_t, not int — size is explicit
-    // 6 bytes
-  } radiopacket3;
+struct Packet3_t {
+  int16_t tlmLidarAlt;
+  int32_t tlmState;
+  // 6 bytes
+} radiopacket3;
 
-  // Add new structs here — then add one line to BURST_ENTRIES below
+// ================================================================
+//  UPLINK STRUCT  (receiver → transmitter)
+// ================================================================
+struct CmdPacket_t {
+  uint8_t cmdArm;        // 1 = armed, 0 = safe
+  uint8_t cmdAbort;      // 1 = abort
+  float   cmdSetpoint;   // generic setpoint / parameter
+  // 6 bytes
+} cmdPacket;
 
-  #pragma pack(pop)
+#pragma pack(pop)
 
-  // ================================================================
-  //  BURST QUEUE
-  //  To add a struct: add one line to this array.
-  //  Order = transmission order within each burst.
-  // ================================================================
-  struct BurstEntry {
-    const uint8_t* ptr;
-    uint8_t        len;
-  };
+// ================================================================
+//  DOWNLINK BURST REGISTRY
+//  To add a new downlink struct: one line here.
+// ================================================================
+struct BurstEntry {
+  const uint8_t* ptr;
+  uint8_t        len;
+};
+#define PKT(s) { (const uint8_t*)&(s), (uint8_t)sizeof(s) }
 
-  // Macro so you don't have to repeat the cast every time
-  #define PKT(s)  { (const uint8_t*)&(s), sizeof(s) }
+static const BurstEntry BURST_ENTRIES[] = {
+  PKT(radiopacket),
+  PKT(radiopacket2),
+  PKT(radiopacket3),
+};
+static const uint8_t BURST_COUNT =
+  sizeof(BURST_ENTRIES) / sizeof(BURST_ENTRIES[0]);
 
-  static const BurstEntry BURST_ENTRIES[] = {
-    PKT(radiopacket),
-    PKT(radiopacket2),
-    PKT(radiopacket3),
-    // PKT(radiopacket4),   ← just uncomment to add more
-    // PKT(radiopacket5),
-  };
+// ================================================================
+//  UPLINK DISPATCH TABLE
+//  Maps received packet size → which struct it belongs to.
+//  Add a row when you add a new uplink struct.
+// ================================================================
+static const uint8_t UPLINK_SIZES[] = {
+  sizeof(cmdPacket),
+};
+static const uint8_t UPLINK_COUNT =
+  sizeof(UPLINK_SIZES) / sizeof(UPLINK_SIZES[0]);
 
-  static const uint8_t BURST_COUNT =
-    (uint8_t)(sizeof(BURST_ENTRIES) / sizeof(BURST_ENTRIES[0]));
+// ================================================================
+//  BURST STATE MACHINE
+// ================================================================
+enum BurstState : uint8_t {
+  BURST_IDLE,
+  BURST_SEND,
+  BURST_WAIT_TX,
+  BURST_GAP
+};
 
-  // ================================================================
-  //  BURST STATE MACHINE
-  // ================================================================
-  enum BurstState : uint8_t {
-    BURST_IDLE,        // waiting for the next interval
-    BURST_SEND,        // call rf69.send() for current packet
-    BURST_WAIT_TX,     // poll radio.mode() — no blocking
-    BURST_GAP          // tiny non-blocking pause between packets
-  };
+static BurstState burstState  = BURST_IDLE;
+static uint8_t    burstIdx    = 0;
+static uint32_t   lastBurstMs = 0;
+static uint32_t   gapDeadline = 0;
 
-  static BurstState burstState    = BURST_IDLE;
-  static uint8_t    burstIdx      = 0;          // which packet in the burst
-  static uint32_t   lastBurstMs   = 0;          // when the last burst started
-  static uint32_t   gapDeadline   = 0;          // millis() target for gap end
+// ================================================================
+//  updatePackets() — fill downlink structs from sensor variables
+// ================================================================
+void updatePackets() {
+  // ---- Packet 1 ----
+  radiopacket.tlmAccX      = kalmanaxb;
+  radiopacket.tlmAccY      = kalmanay;
+  radiopacket.tlmAccZ      = kalmanaz;
+  radiopacket.tlmGyroX     = gx_rads;
+  radiopacket.tlmGyroY     = gy_rads;
+  radiopacket.tlmGyroZ     = gz_rads;
+  radiopacket.tlmVelX      = kalmanvelx;
+  radiopacket.tlmVelY      = kalmanvely;
+  radiopacket.tlmVelZ      = kalmanvelz;
+  radiopacket.tlmOriX      = oriX;
+  radiopacket.tlmOriY      = oriY;
+  radiopacket.tlmOriZ      = oriZ;
+  radiopacket.tlmBaroAlt   = kalmanalt;
+  radiopacket.tlmBaroPres  = pres;
+  radiopacket.tlmBaroTem   = temp_C;
 
-  // ================================================================
-  //  updatePackets() — fill structs from your sensor variables
-  // ================================================================
-  void updatePackets() {
-    // radiopacket.tlmAccX      = kalmanaxb;
-    // radiopacket.tlmAccY      = kalmanay;
-    // radiopacket.tlmAccZ      = kalmanaz;
-    // radiopacket.tlmGyroX     = gx_rads;
-    // radiopacket.tlmGyroY     = gy_rads;
-    // radiopacket.tlmGyroZ     = gz_rads;
-    // radiopacket.tlmVelX      = kalmanvelx;
-    // radiopacket.tlmVelY      = kalmanvely;
-    // radiopacket.tlmVelZ      = kalmanvelz;
-    // radiopacket.tlmOriX      = oriX;
-    // radiopacket.tlmOriY      = oriY;
-    // radiopacket.tlmOriZ      = oriZ;
-    // radiopacket.tlmBaroAlt   = kalmanalt;
-    // radiopacket.tlmBaroPres  = pres;
-    // radiopacket.tlmBaroTem   = temp_C;
+  // ---- Packet 2 ----
+  radiopacket2.tlmPyro1      = py1_state;
+  radiopacket2.tlmPyro2      = py2_state;
+  radiopacket2.tlmGNSSfix    = gnssFix;
+  radiopacket2.tlmGNSSsats   = gnssSiv;
+  radiopacket2.tlmGNSSposUnc = gnssPosUnc;
+  radiopacket2.tlmGNSSvelUnc = gnssVelUnc;
+  radiopacket2.tlmServXPos   = 0;
+  radiopacket2.tlmServXNeg   = 0;
+  radiopacket2.tlmServYPos   = 0;
+  radiopacket2.tlmServYNeg   = 0;
+  radiopacket2.tlmServStatus = 0;
+  radiopacket2.tlmSig        = rfmRSSI;
+  radiopacket2.tlmVbat       = readBatVoltage();
 
-    // radiopacket2.tlmPyro1      = py1_state;
-    // radiopacket2.tlmPyro2      = py2_state;
-    // radiopacket2.tlmGNSSfix    = gnssFix;
-    // radiopacket2.tlmGNSSsats   = gnssSiv;
-    // radiopacket2.tlmGNSSposUnc = gnssPosUnc;
-    // radiopacket2.tlmGNSSvelUnc = gnssVelUnc;
-    // radiopacket2.tlmServXPos   = 0;
-    // radiopacket2.tlmServXNeg   = 0;
-    // radiopacket2.tlmServYPos   = 0;
-    // radiopacket2.tlmServYNeg   = 0;
-    // radiopacket2.tlmServStatus = 0;
-    // radiopacket2.tlmSig        = rfmRSSI;
+  // ---- Packet 3 ----
+  radiopacket3.tlmLidarAlt = lidarAlt;
+  radiopacket3.tlmState    = commandState;
+}
 
-    // radiopacket3.tlmLidarAlt = lidarAlt;
-    // radiopacket3.tlmState    = commandState;
+// ================================================================
+//  readBatVoltage()
+// ================================================================
+#define VBAT_PIN  A0
+#define ADC_REF   3.3   // tune until it matches your multimeter
+
+float readBatVoltage() {
+  float vPin = analogRead(VBAT_PIN) * (ADC_REF / 1023.0f);
+  return vPin * ((86600.0f + 30100.0f) / 30100.0f);
+}
+
+// ================================================================
+//  uplinkDispatch() — called when a packet is received
+// ================================================================
+void uplinkDispatch(const uint8_t* buf, uint8_t len) {
+  int8_t idx = -1;
+  for (uint8_t i = 0; i < UPLINK_COUNT; i++) {
+    if (len == UPLINK_SIZES[i]) { idx = i; break; }
   }
 
-  // ================================================================
-  //  burstUpdate() — call every loop iteration
-  //
-  //  This is the only function you need to call from loop().
-  //  It returns immediately in every state — zero blocking.
-  // ================================================================
-  void burstUpdate() {
-    switch (burstState) {
+  if (idx < 0) {
+    Serial.print(F("WARN: unknown uplink size="));
+    Serial.println(len);
+    return;
+  }
 
-      // ----------------------------------------------------------
-      case BURST_IDLE:
-        if (millis() - lastBurstMs >= BURST_INTERVAL_MS) {
-          updatePackets();              // snapshot sensor data once per burst
-          lastBurstMs = millis();
-          burstIdx    = 0;
-          burstState  = BURST_SEND;
+  switch (idx) {
+    case 0:
+      memcpy(&cmdPacket, buf, len);
+      onCmdPacket();
+      break;
+    // case 1: memcpy(&cmdPacket2, buf, len); onCmdPacket2(); break;
+  }
+}
+
+// ================================================================
+//  onCmdPacket() — act on received command
+// ================================================================
+void onCmdPacket() {
+  Serial.print(F("[CMD] arm="));      Serial.print(cmdPacket.cmdArm);
+  Serial.print(F(" abort="));         Serial.print(cmdPacket.cmdAbort);
+  Serial.print(F(" setpoint="));      Serial.println(cmdPacket.cmdSetpoint);
+
+  // Act on the command:
+  // if (cmdPacket.cmdAbort) triggerAbort();
+  // if (cmdPacket.cmdArm)   armPyros();
+}
+
+// ================================================================
+//  burstUpdate() — call every loop iteration, never blocks
+// ================================================================
+void burstUpdate() {
+  switch (burstState) {
+
+    case BURST_IDLE:
+      // Listen for uplink commands while waiting for next burst
+      if (rf69.available()) {
+        uint8_t buf[RH_RF69_MAX_MESSAGE_LEN];
+        uint8_t len = sizeof(buf);
+        if (rf69.recv(buf, &len) && len > 0) {
+          uplinkDispatch(buf, len);
         }
-        break;
+      }
 
-      // ----------------------------------------------------------
-      case BURST_SEND: {
-        if (burstIdx >= BURST_COUNT) { // all packets sent
-          burstState = BURST_IDLE;
-          break;
-        }
+      if (millis() - lastBurstMs >= BURST_INTERVAL_MS) {
+        updatePackets();
+        lastBurstMs = millis();
+        burstIdx    = 0;
+        burstState  = BURST_SEND;
+      }
+      break;
 
-        const BurstEntry& e = BURST_ENTRIES[burstIdx];
-
-        // Validate size — rf69.send() silently returns false if > 60
-        if (e.len > RH_RF69_MAX_MESSAGE_LEN) {
-          Serial.print(F("ERROR: packet "));
-          Serial.print(burstIdx);
-          Serial.print(F(" is "));
-          Serial.print(e.len);
-          Serial.println(F(" bytes — exceeds 60-byte limit, skipped"));
-          burstIdx++;
-          break;  // skip this packet, try the next one next loop
-        }
-
-        if (rf69.send(e.ptr, e.len)) {
-          burstState = BURST_WAIT_TX;
-        } else {
-          // send() failed (radio busy or error) — retry next loop
-          Serial.print(F("WARN: send() busy for packet "));
-          Serial.println(burstIdx);
-        }
+    case BURST_SEND: {
+      if (burstIdx >= BURST_COUNT) {
+        burstState = BURST_IDLE;
         break;
       }
 
-      // ----------------------------------------------------------
-      case BURST_WAIT_TX:
-        // Poll radio mode — returns immediately if still transmitting
-        if (rf69.mode() != RHGenericDriver::RHModeTx) {
-          // TX complete — start inter-packet gap
-          gapDeadline = millis() + INTER_PACKET_GAP_MS;
-          burstIdx++;
-          burstState  = BURST_GAP;
-        }
+      const BurstEntry& e = BURST_ENTRIES[burstIdx];
+
+      if (e.len > RH_RF69_MAX_MESSAGE_LEN) {
+        Serial.print(F("ERROR: packet["));
+        Serial.print(burstIdx);
+        Serial.print(F("] = "));
+        Serial.print(e.len);
+        Serial.println(F(" bytes, exceeds 60 — skipped"));
+        burstIdx++;
         break;
-
-      // ----------------------------------------------------------
-      case BURST_GAP:
-        // Non-blocking pause before sending the next packet
-        if (millis() >= gapDeadline) {
-          burstState = BURST_SEND;
-        }
-        break;
-    }
-  }
-
-  // ================================================================
-  //  SETUP
-  // ================================================================
-  void setup() {
-    Serial.begin(115200);
-
-    if (!rf69.init()) {
-      Serial.println(F("FATAL: RFM69 init failed"));
-      while (1);
-    }
-    if (!rf69.setFrequency(RF69_FREQ)) {
-      Serial.println(F("FATAL: setFrequency failed"));
-      while (1);
-    }
-
-    rf69.setTxPower(TX_POWER, true);      // true = RFM69HCW high-power
-    rf69.setEncryptionKey(enc_key);       // was missing before — needed!
-
-    Serial.print(F("Burst of "));
-    Serial.print(BURST_COUNT);
-    Serial.print(F(" packets every "));
-    Serial.print(BURST_INTERVAL_MS);
-    Serial.println(F(" ms"));
-
-    // Print packet sizes so you catch the 60-byte limit early
-    for (uint8_t i = 0; i < BURST_COUNT; i++) {
-      Serial.print(F("  packet["));
-      Serial.print(i);
-      Serial.print(F("] = "));
-      Serial.print(BURST_ENTRIES[i].len);
-      Serial.print(F(" bytes"));
-      if (BURST_ENTRIES[i].len > RH_RF69_MAX_MESSAGE_LEN) {
-        Serial.print(F("  *** EXCEEDS LIMIT — will be skipped!"));
       }
-      Serial.println();
+
+      if (rf69.send(e.ptr, e.len)) {
+        burstState = BURST_WAIT_TX;
+      }
+      // else radio busy — retry next loop iteration
+      break;
     }
+
+    case BURST_WAIT_TX:
+      if (rf69.mode() != RHGenericDriver::RHModeTx) {
+        gapDeadline = millis() + INTER_PACKET_GAP_MS;
+        burstIdx++;
+        burstState = BURST_GAP;
+      }
+      break;
+
+    case BURST_GAP:
+      if (millis() >= gapDeadline) {
+        burstState = BURST_SEND;
+      }
+      break;
+  }
+}
+
+// ================================================================
+//  SETUP
+// ================================================================
+void setup() {
+  Serial.begin(115200);
+  while (!Serial && millis() < 3000);
+  Serial.println(F("\n=== RFM69 TRANSMITTER ==="));
+
+  if (!rf69.init()) {
+    Serial.println(F("FATAL: RFM69 init failed")); while (1);
+  }
+  if (!rf69.setFrequency(RF69_FREQ)) {
+    Serial.println(F("FATAL: setFrequency failed")); while (1);
   }
 
-  // ================================================================
-  //  LOOP — zero blocking calls
-  // ================================================================
-  void loop() {
-    burstUpdate();
+  rf69.setTxPower(TX_POWER, true);
+  rf69.setEncryptionKey(enc_key);
 
-    // Everything else runs freely — burstUpdate() never stalls
-    // your IMU reads, state machine, servo updates, etc.
+  // Print downlink packet sizes — catch the 60-byte limit early
+  Serial.println(F("Downlink packets:"));
+  for (uint8_t i = 0; i < BURST_COUNT; i++) {
+    Serial.print(F("  packet[")); Serial.print(i);
+    Serial.print(F("] = ")); Serial.print(BURST_ENTRIES[i].len);
+    Serial.print(F(" bytes"));
+    if (BURST_ENTRIES[i].len > RH_RF69_MAX_MESSAGE_LEN)
+      Serial.print(F("  *** EXCEEDS LIMIT ***"));
+    Serial.println();
   }
+
+  Serial.print(F("Uplink expects: "));
+  Serial.print(sizeof(cmdPacket));
+  Serial.println(F(" byte CmdPacket"));
+  Serial.println();
+}
+
+// ================================================================
+//  LOOP
+// ================================================================
+void loop() {
+  burstUpdate();
+  // all your other non-blocking tasks here
+}

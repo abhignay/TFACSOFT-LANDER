@@ -9,11 +9,12 @@
 #include <memory.h>
 #include <LED.h>
 #include <State_Machine.h>
+#include <PWMServo.h>
+#include <System.h>
 #include <Sensors.h>
 #include <Telemetry.h>
-#include <PWMServo.h>
 #include <GNC.h>
-#include <System.h>
+
 
 // declaring pyro pins
 int pyro1 = 22; // 22
@@ -66,9 +67,10 @@ void dataUpdate(){
   getBaroData();
   getIMUData();
   // getMagData();
-  // getLiDarData();
+  getLiDarData();
   getOri(gx_rads, gy_rads, gz_rads);
   // getRFM69Data();
+  batVoltage();
   
 
   // timing
@@ -148,11 +150,9 @@ void loop()
     dataUpdate(); // creates and updates the data variables
   }
 
-  sendGCSData();
-  sendPackets();
-  servoStartup();
+  // sendGCSData(); // print data to serial monitor
+  sendPackets(); // send data to ground station
   
-
   //state machine
   if (state == INIT){
     led_init();
@@ -161,6 +161,7 @@ void loop()
     debiasGyro();
     
     pyro_low(pyro1, pyro2);
+    servoStartup();
     ori.zero(); 
   }
   else if (state == IDLE){ // waiting for launch 

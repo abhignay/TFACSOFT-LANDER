@@ -76,7 +76,33 @@ struct {
   // bat voltage
   float tlmbatVolt;
 
-} radiopacket3; // servos + tlm general + other misc
+  // additional gnss data
+  float tlmgnssVelD;
+  float tlmgnssAlt;
+
+
+} radiopacket3; // servos + tlm general + other misc 4*11 = 44 bytes
+
+struct {
+  // camera
+  int8_t cmdCamState;
+
+  // motors
+  int8_t cmdMotorState;
+
+  //calibrations
+  int8_t cmdCalibration;
+  
+  // test
+  int8_t cmdVehTest;
+
+  // servo
+  int8_t cmdServoPos;
+
+  // vehicle controls
+  int8_t cmdVehControls;
+
+} commandPacket; // packet for vehicle command from telemetry 
 
 #pragma pack(pop)
 
@@ -165,7 +191,7 @@ void updatePackets(){
   radiopacket2.tlmMET = flightTime;
 
   /*--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
-  //                                                     STRUCT/PACKET 2
+  //                                                     STRUCT/PACKET 3
   
   // servo values
   radiopacket3.tlmServXPos = 0;
@@ -184,6 +210,192 @@ void updatePackets(){
   // bat voltage
   radiopacket3.tlmbatVolt = bVolt;
 
+  // additional gnss data
+  radiopacket3.tlmgnssVelD = gnssVelZ;
+  radiopacket3.tlmgnssAlt = gnssAlt;
+
+}
+
+// ========== Ground Command Dispatch Table ================
+
+static const uint8_t UPLINK_SIZES[] = {
+  sizeof(commandPacket),
+};
+static const uint8_t UPLINK_COUNT =
+  sizeof(UPLINK_SIZES) / sizeof(UPLINK_SIZES[0]);
+
+// =======================================================
+
+void PerformGroundCommand(const uint8_t* buf, uint8_t len) {
+  memcpy(&commandPacket, buf, len); // copy data to struct
+  
+  // perform tasks
+
+  // ============== CAMERA ===================
+  switch(commandPacket.cmdCamState){
+    
+    case 0:
+
+      Serial.println("COMMAND RECIEVED - CAMERA OFF");
+      commandPacket.cmdCamState = -1;
+      break;
+
+    case 1:
+
+      Serial.println("COMMAND RECIEVED - CAMERA ON");
+      commandPacket.cmdCamState = -1;
+      break;
+
+  }
+  // =========================================
+
+  // ============== SERVO ===================
+  switch(commandPacket.cmdServoPos){
+  
+    case 0:
+
+      Serial.println("COMMAND RECIEVED - SERVO POSITION -1");
+      commandPacket.cmdServoPos = -1;
+      break;
+
+    case 1:
+
+      Serial.println("COMMAND RECIEVED - SERVO POSITION -2");
+      commandPacket.cmdServoPos = -1;
+      break;
+    
+    case 2:
+
+      Serial.println("COMMAND RECIEVED - SERVO POSITION -3");
+      commandPacket.cmdServoPos = -1;
+      break;
+      
+    
+    case 3:
+
+      Serial.println("COMMAND RECIEVED - SERVO POSITION +1");
+      commandPacket.cmdServoPos = -1;
+      break;
+      
+
+    case 4:
+
+      Serial.println("COMMAND RECIEVED - SERVO POSITION +2");
+      commandPacket.cmdServoPos = -1;
+      break;
+      
+
+    case 5:
+
+      Serial.println("COMMAND RECIEVED - SERVO POSITION +3");
+      commandPacket.cmdServoPos = -1;
+      break;
+    
+  }
+  // =========================================
+
+
+  // ============== MOTORS ===================
+  switch(commandPacket.cmdMotorState){
+    
+    case 7:
+
+      ESC_Throttle = 70;
+      Serial.println("COMMAND RECIEVED - MOTOR THRUST 70%");
+      commandPacket.cmdMotorState = -1;
+      break;
+
+    case 2:
+
+      ESC_Throttle = 20;
+      Serial.println("COMMAND RECIEVED - MOTOR THRUST 20%");
+      commandPacket.cmdMotorState = -1;
+      break;
+    
+    case 0:
+
+      ESC_Throttle = 0;
+      Serial.println("COMMAND RECIEVED - MOTOR THRUST 0%");
+      commandPacket.cmdMotorState = -1;
+      break;
+      
+  }
+  // =========================================
+
+
+  // ============== CALIBRATION ===================
+  switch(commandPacket.cmdCalibration){
+    
+    case 0:
+
+      Serial.println("COMMAND RECIEVED - ACCELEROMETER CALIBRATION");
+      commandPacket.cmdCalibration = -1;
+      break;
+
+    case 1:
+
+      gyroBiasedOnce = 0;
+      debiasGyro();
+      Serial.println("COMMAND RECIEVED - GYROSCOPE CALIBRATION");
+      commandPacket.cmdCalibration = -1;
+      break;
+    
+    case 2:
+
+      baro_offsetflag = false;
+      debiasBaro();
+      Serial.println("COMMAND RECIEVED - BAROMETER CALIBRATION");
+      commandPacket.cmdCalibration = -1;
+      break;
+
+    case 3:
+
+      Serial.println("COMMAND RECIEVED - LIDAR CALIBRATION");
+      commandPacket.cmdCalibration = -1;
+      break;
+      
+  }
+  // =============================================
+
+
+  // ============== VEHICLE TESTS ===================
+  switch(commandPacket.cmdVehTest){
+    
+    case 0:
+
+      Serial.println("COMMAND RECIEVED - TVC TEST");
+      servoStartup();
+      commandPacket.cmdVehTest = -1;
+      break;
+
+    case 1:
+
+      Serial.println("COMMAND RECIEVED - MOTOR TEST");
+      commandPacket.cmdVehTest = -1;
+      break;
+      
+  }
+  // ==================================================
+
+
+  // ============== VEHICLE CONTROLS ===================
+  switch(commandPacket.cmdVehControls){
+    
+    case 0:
+
+      Serial.println("AUTO LAUNCH");
+      commandPacket.cmdVehControls = -1;
+      break;
+
+    case 1:
+
+      Serial.println("LAND VEHICLE");
+      commandPacket.cmdVehControls = -1;
+      break;
+      
+  }
+  // =====================================================
+
 }
 
 
@@ -192,6 +404,15 @@ void sendPackets() {
 
     // ----------------------------------------------------------
     case BURST_IDLE:
+      // listen for ground command
+      if (rf69.available()) {
+        uint8_t buf[RH_RF69_MAX_MESSAGE_LEN];
+        uint8_t len = sizeof(buf);
+        if (rf69.recv(buf, &len) && len > 0) {
+          PerformGroundCommand(buf, len);
+        }
+      }
+
       if (millis() - lastBurstMs >= 200) {
         updatePackets();              // snapshot sensor data once per burst
         lastBurstMs = millis();

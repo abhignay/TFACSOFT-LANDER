@@ -1,4 +1,4 @@
-// declaring servos
+// declaring servo pins
 PWMServo ServoXPlus;
 PWMServo ServoXMinus;
 PWMServo ServoYPlus;

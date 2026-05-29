@@ -187,6 +187,12 @@ void getLiDarData(){
 // }
 
 
+// get battery voltage
+void batVoltage(){
+  bVolt = analogRead(14) * (3.3/1023) * ((86600.0 + 30100.0)/30100.0); // 14 is the battery pin
+}
+
+
 // data output
 
 void sendGCSData(){
