@@ -127,15 +127,12 @@ void party_switch(){
 uint32_t offMillis;
 int oneLoop = 0;
 void offCamera(int py1, int py2){
-  if (millis() - offMillis >= 5000){
-    offMillis = millis();
-    oneLoop = oneLoop + 1;
-    if (oneLoop == 2){
-      digitalWrite(py1, LOW);
-      digitalWrite(py2, LOW);
-    }
+  if (oneLoop == 0){
+    digitalWrite(py1, LOW);
+    digitalWrite(py2, LOW);
   }
-
+    
+  oneLoop = 5;
 }
 
 // general functions
@@ -160,4 +157,8 @@ void firePyro(int py2){
     mainfiringStatus = false;
     mainfired = 1;
   }
+}
+
+void onCamera(int py1){
+  digitalWrite(py1, HIGH);
 }

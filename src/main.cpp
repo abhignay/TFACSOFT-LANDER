@@ -17,8 +17,8 @@
 
 
 // declaring pyro pins
-int pyro1 = 22; // 22
-int pyro2 = 23; // 23
+int pyro1 = 23; // 23
+int pyro2 = 22; // 22
 
 
 void setup() 
@@ -167,6 +167,7 @@ void loop()
   else if (state == IDLE){ // waiting for launch 
     waitForLiftoff(commandState);
     led_pad_idle(); 
+    servoStartup();
     // SlowDataLog(state);
   } 
   else if (state == TAKEOFF){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee

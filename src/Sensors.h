@@ -176,9 +176,25 @@ void getMagData(){
 // lidar functions
 
 int16_t  tfAddr = TFL_DEF_ADR;
+bool lidarBiased = false;
+int lidarOffset;
 
 void getLiDarData(){
   lidar.getData(lidarAlt, tfAddr);
+  lidarAlt -= lidarOffset;
+}
+
+void debiasLiDar(){
+  if (!lidarBiased){
+    int lidarAltSum = 0;
+    for (int i = 0; i < 100; i++){
+      lidar.getData(lidarAlt, tfAddr);
+      lidarAltSum = lidarAltSum + lidarAlt;
+    }
+    lidarOffset = (lidarAltSum / 100);
+    lidarBiased = true;
+  }
+
 }
 
 // rfm69 functions

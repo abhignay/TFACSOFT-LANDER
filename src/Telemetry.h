@@ -236,12 +236,15 @@ void PerformGroundCommand(const uint8_t* buf, uint8_t len) {
     
     case 0:
 
+      oneLoop = 0;
+      offCamera(22, 23);
       Serial.println("COMMAND RECIEVED - CAMERA OFF");
       commandPacket.cmdCamState = -1;
       break;
 
     case 1:
 
+      onCamera(22);
       Serial.println("COMMAND RECIEVED - CAMERA ON");
       commandPacket.cmdCamState = -1;
       break;
@@ -351,6 +354,8 @@ void PerformGroundCommand(const uint8_t* buf, uint8_t len) {
     case 3:
 
       Serial.println("COMMAND RECIEVED - LIDAR CALIBRATION");
+      lidarBiased = false;
+      debiasLiDar();
       commandPacket.cmdCalibration = -1;
       break;
       
@@ -364,7 +369,8 @@ void PerformGroundCommand(const uint8_t* buf, uint8_t len) {
     case 0:
 
       Serial.println("COMMAND RECIEVED - TVC TEST");
-      servoStartup();
+      startupOne = 0;
+      angleNum = 0;
       commandPacket.cmdVehTest = -1;
       break;
 
@@ -413,7 +419,7 @@ void sendPackets() {
         }
       }
 
-      if (millis() - lastBurstMs >= 200) {
+      if (millis() - lastBurstMs >= 217) {
         updatePackets();              // snapshot sensor data once per burst
         lastBurstMs = millis();
         burstIdx    = 0;
@@ -456,7 +462,7 @@ void sendPackets() {
       // Poll radio mode — returns immediately if still transmitting
       if (rf69.mode() != RHGenericDriver::RHModeTx) {
         // TX complete — start inter-packet gap
-        gapDeadline = millis() + 5;
+        gapDeadline = millis() + 10;
         burstIdx++;
         burstState  = BURST_GAP;
       }
