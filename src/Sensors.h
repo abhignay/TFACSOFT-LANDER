@@ -111,20 +111,21 @@ void getIMUData(){
   gyro.readSensor();
 
   // mss = meters per second squared
-  rawaxb = accel.getAccelX_mss() * -1;
-  rawaxg = accel.getAccelX_mss() + 9.8; // vertical acceleration in meters per second squared
+  rawax = accel.getAccelX_mss();
   raway = accel.getAccelY_mss();
   rawaz = accel.getAccelZ_mss(); 
 
-  kalmanaxb = kalmanaxg + 9.81;
-
-  gax = kalmanaxb / 9.807; // vertical acceleration in G
-  gaxRaw = rawaxb / 9.807; // vertical acceleration in G
+  gax = kalmanax / 9.807; // vertical acceleration in G
+  gaxRaw = rawax / 9.807; // vertical acceleration in G
 
   // gyro variables
   gx_rads = gyro.getGyroX_rads(); // roll
   gy_rads = gyro.getGyroY_rads(); // pitch
   gz_rads = gyro.getGyroZ_rads(); // yaw
+
+  gx_deg = gyro.getGyroX_rads() * RAD_TO_DEG; // roll
+  gy_deg = gyro.getGyroY_rads() * RAD_TO_DEG; // pitch
+  gz_deg = gyro.getGyroZ_rads() * RAD_TO_DEG; // yaw
 
   imutemp = accel.getTemperature_C(); // celsius, join the club 'merica
 
@@ -132,10 +133,10 @@ void getIMUData(){
   // this is not RELIABLE because we don't got freakin ori :|
   //integrated velocities
   if (state == IDLE){
-    displacement = (kalmanvelx * delT) +(0.5*kalmanaxg*(delT*delT));
+    displacement = (kalmanvelx * delT) +(0.5*kalmanax*(delT*delT));
   }
-  intrawvelx = (rawaxg * delT);
-  intvelx = intvelx + kalmanaxg * delT;
+  intrawvelx = (rawax * delT);
+  intvelx = intvelx + kalmanax * delT;
 
   intrawvely = raway * delT;
   intrawvelz = rawaz * delT;
@@ -158,6 +159,10 @@ void debiasGyro(){
       gyroBiasedOnce = 1;
     }
   }
+}
+
+void zeroOri(){
+  ori.zero();
 }
 
 // mag functions
@@ -215,7 +220,7 @@ void sendGCSData(){
   if (millis() - GCSms >= 200){
     GCSms = millis();
 
-    Serial.print(kalmanaxb);
+    Serial.print(kalmanax);
     Serial.print(", ");
     Serial.print(kalmanay);
     Serial.print(", ");

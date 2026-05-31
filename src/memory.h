@@ -35,8 +35,7 @@ struct flashDataType{
   int state;
 
   //accelerometer
-  float accxB;
-  float accxG;
+  float accx;
   float accy;
   float accz;
   float gax;
@@ -73,8 +72,7 @@ struct flashDataType{
   // filtered data
   float kalalt;
 
-  float kalaxb;
-  float kalaxg;
+  float kalax;
   float kalay;
   float kalaz;
 
@@ -138,8 +136,7 @@ void writeHeader() {
   file.print(F(",State"));
 
   //accelerometer
-  file.print(F(",Acc_xb_mss"));
-  file.print(F(",Acc_xg_mss"));
+  file.print(F(",Acc_x_mss"));
   file.print(F(",Acc_y_mss"));
   file.print(F(",Acc_z_mss"));
   file.print(F(",Acc_x_G"));
@@ -158,8 +155,7 @@ void writeHeader() {
   // filtered data
   file.print(F(",Kal_Alt_m"));
 
-  file.print(F(",Kal_Acc_x_mss_bf"));
-  file.print(F(",Kal_Acc_x_mss_gf"));
+  file.print(F(",Kal_Acc_x_mss"));
   file.print(F(",Kal_Acc_y_mss"));
   file.print(F(",Kal_Acc_z_mss"));
 
@@ -239,9 +235,7 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.state );
         file.print( "," );
-        file.print( flashData.accxB );
-        file.print( "," );
-        file.print( flashData.accxG  );
+        file.print( flashData.accx );
         file.print( "," );
         file.print( flashData.accy );
         file.print( "," );
@@ -265,9 +259,7 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.kalalt );
         file.print( "," );
-        file.print( flashData.kalaxb );
-        file.print( "," );
-        file.print( flashData.kalaxg );
+        file.print( flashData.kalax );
         file.print( "," );
         file.print( flashData.kalay );
         file.print( "," );
@@ -378,8 +370,7 @@ void updateFlashData(int state){
   flashData.state = state;
 
   //accelerometer
-  flashData.accxB = rawaxb;
-  flashData.accxG = rawaxg;
+  flashData.accx = rawax;
   flashData.accy = raway;
   flashData.accz = rawaz;
   flashData.gax = gaxRaw;
@@ -393,8 +384,7 @@ void updateFlashData(int state){
   // filtered data
   flashData.kalalt = kalmanalt;
 
-  flashData.kalaxb = kalmanaxb;
-  flashData.kalaxg = kalmanaxg;
+  flashData.kalax = kalmanax;
   flashData.kalay = kalmanay;
   flashData.kalaz = kalmanaz;
 

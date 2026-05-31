@@ -11,9 +11,9 @@
 #include <State_Machine.h>
 #include <PWMServo.h>
 #include <System.h>
+#include <GNC.h>
 #include <Sensors.h>
 #include <Telemetry.h>
-#include <GNC.h>
 
 
 // declaring pyro pins
@@ -40,13 +40,13 @@ void setup()
   rf69.setEncryptionKey(enc_key);
 
   // starting memory devices
-  SD.begin(sd_cs);
-  SerialFlash.begin(flash_cs);
+  // SD.begin(sd_cs);
+  // SerialFlash.begin(flash_cs);
 
-  openFile();
-  openFlashFile();
+  // openFile();
+  // openFlashFile();
 
-  writeHeader();
+  // writeHeader();
 
   // Servo Initialize
   ServoXPlus.attach(6);
@@ -92,9 +92,9 @@ void dataUpdate(){
 
   if (state != INIT){
     // kalman filtered data
-    predict(rawaxg);
+    predict(rawax); // rawax + 9.8
 
-    update(rawalt, rawaxg); // updates our position velocity and acceleration (vertical on 'x' axis for TFAC)
+    update(rawalt, rawax); // updates our position velocity and acceleration (vertical on 'x' axis for TFAC)
     update_AccelY(rawalt, raway); // updates only acceleration on y axis
     update_AccelZ(rawalt, rawaz); // updates only acceleration on z axis
   }
@@ -120,7 +120,7 @@ void printOri(){
     Serial.print(",");
     Serial.print(oriZ);
     Serial.print(",");
-    Serial.print(rawaxb);
+    Serial.print(rawax);
     Serial.print(",");
     Serial.print(raway);
     Serial.print(",");
@@ -162,7 +162,6 @@ void loop()
     
     pyro_low(pyro1, pyro2);
     servoStartup();
-    ori.zero(); 
   }
   else if (state == IDLE){ // waiting for launch 
     waitForLiftoff(commandState);

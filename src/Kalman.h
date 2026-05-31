@@ -102,7 +102,7 @@ void update(float alt, float ax){
 
   kalmanalt = X(0, 0); // filtered alt
   kalmanvelx = X(1, 0); // filtered vertical velocity 
-  kalmanaxg = X(0, 2); // filtered vertical accel
+  kalmanax = X(0, 2); // filtered vertical accel
 
   covariancealt = P(0, 0);
   covariancevel = P(0, 1);

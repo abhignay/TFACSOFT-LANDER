@@ -1,15 +1,13 @@
 #include "Arduino.h"
 
 // accel vars
-float rawaxb; // body frame basically raw
-float rawaxg; // global frame is body frame + 9.81
+float rawax;
 float raway;
 float rawaz;
 float gax;
 float gaxRaw;
 
-float kalmanaxb; // body frame
-float kalmanaxg; // global frame
+float kalmanax;
 float kalmanay;
 float kalmanaz;
 
@@ -22,6 +20,9 @@ float displacement;
 float gx_rads;
 float gy_rads;
 float gz_rads;
+float gx_deg;
+float gy_deg;
+float gz_deg;
 float oriX;
 float oriY;
 float oriZ;

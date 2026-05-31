@@ -49,8 +49,8 @@ struct {
   int16_t tlmLidarAlt;
 
   // pyro shit
-  float tlmPyro1;
-  float tlmPyro2;
+  uint8_t tlmPyro1;
+  uint8_t tlmPyro2;
 
   // timings
   float tlmVOT;
@@ -149,12 +149,12 @@ void updatePackets(){
   /*                                                     STRUCT/PACKET 1            
   --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
   // raw imu data
-  radiopacket.tlmAccX = kalmanaxb;
+  radiopacket.tlmAccX = rawax;
   radiopacket.tlmAccY = kalmanay;
   radiopacket.tlmAccZ = kalmanaz;
-  radiopacket.tlmGyroX = gx_rads;
-  radiopacket.tlmGyroY = gy_rads;
-  radiopacket.tlmGyroZ = gz_rads;
+  radiopacket.tlmGyroX = gx_deg;
+  radiopacket.tlmGyroY = gy_deg;
+  radiopacket.tlmGyroZ = gz_deg;
 
   // imu integrated data
   radiopacket.tlmVelX = kalmanvelx;           
@@ -345,9 +345,8 @@ void PerformGroundCommand(const uint8_t* buf, uint8_t len) {
     
     case 2:
 
-      baro_offsetflag = false;
-      debiasBaro();
-      Serial.println("COMMAND RECIEVED - BAROMETER CALIBRATION");
+      zeroOri();
+      Serial.println("COMMAND RECIEVED - ORIENTATION CALIBRATION");
       commandPacket.cmdCalibration = -1;
       break;
 
