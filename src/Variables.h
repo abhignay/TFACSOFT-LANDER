@@ -113,6 +113,10 @@ float bVolt;
 
 int gyroBiasedOnce = 0;
 
+// vehicle controls
+int liftoffSignal;
+bool abortSignal = false;
+
 // servo
 int servoStatus;
 int servXpos;
@@ -122,9 +126,6 @@ int servYneg;
 
 // esc stuff
 int ESC_Throttle;
-
-// ground control general
-int commandState;
 
 // covariance variables for testing
 float covarianceax;

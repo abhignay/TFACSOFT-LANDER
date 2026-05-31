@@ -5,7 +5,7 @@
 
   State1 - IDLE - Beep buzzer at tone + green light blinking. We are waiting for a GCS command to lift off the craft
 
-  State2 - TAKEOFF - Raise the craft at 1m/s to the set altitude
+  State2 - TAKEOFF - Raise the craft at 0.5m/s to the set altitude
   once reached switch to HOVER
 
   State3 - HOVER - At our desired altitude, hold altitude, attitude and position
@@ -65,8 +65,8 @@ void pyro_low(int pyro1, int pyro2){
 // IDLE state funcs
 unsigned long launchtime;
 
-void waitForLiftoff(float liftoffSig){
-  if (liftoffSig == 0.45){ // check this
+void waitForLiftoff(int liftoffSig){
+  if (liftoffSig == 5){ // check this
     state = TAKEOFF;
     launchtime = millis();
 
@@ -91,8 +91,8 @@ void hoverComplete(float fltTime){
 }
 
 // ABORT state func
-void abortHover(int abortCommand){
-  if (abortCommand == 0xAF){
+void abortHover(bool abortCommand){
+  if (abortCommand == true){
     state = DESCENT;
   }
 }

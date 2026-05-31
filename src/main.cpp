@@ -164,8 +164,8 @@ void loop()
     servoStartup();
   }
   else if (state == IDLE){ // waiting for launch 
-    waitForLiftoff(commandState);
     led_pad_idle(); 
+    waitForLiftoff(liftoffSignal);
     servoStartup();
     // SlowDataLog(state);
   } 
@@ -175,8 +175,8 @@ void loop()
     hoveringAltReached(lidarAlt);
   }
   else if (state == HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
-    abortHover(commandState);
     led_coast();
+    abortHover(abortSignal);
     // dataLog(state);
     hoverComplete(flightTime);
   }

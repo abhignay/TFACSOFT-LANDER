@@ -389,12 +389,14 @@ void PerformGroundCommand(const uint8_t* buf, uint8_t len) {
     case 0:
 
       Serial.println("AUTO LAUNCH");
+      liftoffSignal = 5;
       commandPacket.cmdVehControls = -1;
       break;
 
     case 1:
 
       Serial.println("LAND VEHICLE");
+      abortSignal = true;
       commandPacket.cmdVehControls = -1;
       break;
       
