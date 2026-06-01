@@ -71,12 +71,17 @@ void dataUpdate(){
   getOri(gx_rads, gy_rads, gz_rads);
   // getRFM69Data();
   batVoltage();
+
+  // read servo angle
+  readServoAngle();
   
 
   // timing
   initMS = millis();  
 
   ontime = (float) millis() / 1000.0;
+  flightTime = ((millis() - launchtime) / 1000.0);
+
   intontme = int(ontime);
   intFltTme = int(flightTime);
 
@@ -183,10 +188,11 @@ void loop()
   else if (state == DESCENT){ // we have reached apogee deploy drogue parachute
     led_descent();
     // dataLog(state); 
+    landed_check(lidarAlt);
   }
   else if (state == LANDED){ // we have landed transferring data from flash to micro sd
     led_landed();
-    dumpData();
+    // dumpData();
 
     party_switch();
   }

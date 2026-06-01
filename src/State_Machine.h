@@ -78,7 +78,7 @@ void waitForLiftoff(int liftoffSig){
 
 // TAKEOFF state func
 void hoveringAltReached(float altitude){
-  if (altitude >= 1){
+  if (altitude >= 100){
     state = HOVER;
   }
 }
@@ -101,18 +101,18 @@ void abortHover(bool abortCommand){
 
 unsigned long landedtimecheck;
 
-void landed_check(float kalmanalt){
-  if (kalmanalt < landedthresh){ 
+void landed_check(float lAlt){
+  // if (lAlt < 5){ // altitude less than 5cm 
 
-    landedtimecheck = millis();
-    while(millis() < landedtimecheck + 5000){
-      //wait approx 5000 ms
-    }
+    // landedtimecheck = millis();
+    // while(millis() < landedtimecheck + 5000){
+    //   //wait approx 5000 ms
+    // }
 
-    if (kalmanalt < landedthresh){
-      state = LANDED;
-    }
+  if (lAlt < 5){
+    state = LANDED;
   }
+  // }
 }
 
 /*No functions for landed because the only one is dumpData(); and that is in memory.h*/

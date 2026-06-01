@@ -118,11 +118,11 @@ int liftoffSignal;
 bool abortSignal = false;
 
 // servo
-int servoStatus;
-int servXpos;
-int servXneg;
-int servYpos;
-int servYneg;
+int servoStatus = 0;
+int XPserv_Pos = 0;
+int XMserv_Pos = 0;
+int YPserv_Pos = 0;
+int YMserv_Pos = 0;
 
 // esc stuff
 int ESC_Throttle;

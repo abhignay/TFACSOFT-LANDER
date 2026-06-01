@@ -268,13 +268,13 @@ void sendGCSData(){
     Serial.print(gnssVelUnc);
     Serial.print(", ");
 
-    Serial.print(servXpos);
+    Serial.print(XPserv_Pos);
     Serial.print(", ");
-    Serial.print(servYpos);
+    Serial.print(YPserv_Pos);
     Serial.print(", ");
-    Serial.print(servXneg);
+    Serial.print(XMserv_Pos);
     Serial.print(", ");
-    Serial.print(servYneg);
+    Serial.print(YMserv_Pos);
     Serial.print(", ");
     Serial.print(servoStatus);
     Serial.print(", ");

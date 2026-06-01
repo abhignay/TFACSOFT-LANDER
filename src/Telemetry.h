@@ -60,10 +60,10 @@ struct {
 
 struct {
   // servo values
-  uint8_t tlmServXPos;
-  uint8_t tlmServXNeg;
-  uint8_t tlmServYPos;
-  uint8_t tlmServYNeg;
+  int16_t tlmServXPos;
+  int16_t tlmServXNeg;
+  int16_t tlmServYPos;
+  int16_t tlmServYNeg;
   int16_t tlmServStatus;
 
   // esc
@@ -97,7 +97,7 @@ struct {
   int8_t cmdVehTest;
 
   // servo
-  int8_t cmdServoPos;
+  // int8_t cmdServoPos;
 
   // vehicle controls
   int8_t cmdVehControls;
@@ -194,10 +194,10 @@ void updatePackets(){
   //                                                     STRUCT/PACKET 3
   
   // servo values
-  radiopacket3.tlmServXPos = 0;
-  radiopacket3.tlmServXNeg = 0;
-  radiopacket3.tlmServYPos = 0;
-  radiopacket3.tlmServYNeg = 0;
+  radiopacket3.tlmServXPos = XPserv_Pos;
+  radiopacket3.tlmServXNeg = XMserv_Pos;
+  radiopacket3.tlmServYPos = YPserv_Pos;
+  radiopacket3.tlmServYNeg = YMserv_Pos;
   radiopacket3.tlmServStatus = servoStatus;
 
   //esc
@@ -253,49 +253,49 @@ void PerformGroundCommand(const uint8_t* buf, uint8_t len) {
   // =========================================
 
   // ============== SERVO ===================
-  switch(commandPacket.cmdServoPos){
+  // switch(commandPacket.cmdServoPos){
   
-    case 0:
+  //   case 0:
 
-      Serial.println("COMMAND RECIEVED - SERVO POSITION -1");
-      commandPacket.cmdServoPos = -1;
-      break;
+  //     Serial.println("COMMAND RECIEVED - SERVO POSITION -1");
+  //     commandPacket.cmdServoPos = -1;
+  //     break;
 
-    case 1:
+  //   case 1:
 
-      Serial.println("COMMAND RECIEVED - SERVO POSITION -2");
-      commandPacket.cmdServoPos = -1;
-      break;
+  //     Serial.println("COMMAND RECIEVED - SERVO POSITION -2");
+  //     commandPacket.cmdServoPos = -1;
+  //     break;
     
-    case 2:
+  //   case 2:
 
-      Serial.println("COMMAND RECIEVED - SERVO POSITION -3");
-      commandPacket.cmdServoPos = -1;
-      break;
+  //     Serial.println("COMMAND RECIEVED - SERVO POSITION -3");
+  //     commandPacket.cmdServoPos = -1;
+  //     break;
       
     
-    case 3:
+  //   case 3:
 
-      Serial.println("COMMAND RECIEVED - SERVO POSITION +1");
-      commandPacket.cmdServoPos = -1;
-      break;
+  //     Serial.println("COMMAND RECIEVED - SERVO POSITION +1");
+  //     commandPacket.cmdServoPos = -1;
+  //     break;
       
 
-    case 4:
+  //   case 4:
 
-      Serial.println("COMMAND RECIEVED - SERVO POSITION +2");
-      commandPacket.cmdServoPos = -1;
-      break;
+  //     Serial.println("COMMAND RECIEVED - SERVO POSITION +2");
+  //     commandPacket.cmdServoPos = -1;
+  //     break;
       
 
-    case 5:
+  //   case 5:
 
-      Serial.println("COMMAND RECIEVED - SERVO POSITION +3");
-      commandPacket.cmdServoPos = -1;
-      break;
+  //     Serial.println("COMMAND RECIEVED - SERVO POSITION +3");
+  //     commandPacket.cmdServoPos = -1;
+  //     break;
     
-  }
-  // =========================================
+  // }
+  // // =========================================
 
 
   // ============== MOTORS ===================
@@ -388,14 +388,14 @@ void PerformGroundCommand(const uint8_t* buf, uint8_t len) {
     
     case 0:
 
-      Serial.println("AUTO LAUNCH");
+      Serial.println("COMMAND RECIEVED - AUTO LAUNCH");
       liftoffSignal = 5;
       commandPacket.cmdVehControls = -1;
       break;
 
     case 1:
 
-      Serial.println("LAND VEHICLE");
+      Serial.println("COMMAND RECIEVED - LAND VEHICLE");
       abortSignal = true;
       commandPacket.cmdVehControls = -1;
       break;

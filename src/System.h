@@ -35,6 +35,7 @@ int anglesYN[35] = {centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, 
 void servoStartup(){
     if (startupOne == 0 && initMS > 3000){
         if (angleNum <= 34){
+            servoStatus = 1;
             if (millis() - servoStartupMillis >= 300){
                 servoStartupMillis = millis();
 
@@ -49,7 +50,19 @@ void servoStartup(){
         }
         else{
             startupOne = 1;
+            servoStatus = 0;
         }
     }
 
 };
+
+void readServoAngle(){
+    XPserv_Pos = ServoXPlus.read() - 95;
+    XMserv_Pos = ServoXMinus.read() - 83;
+    YPserv_Pos = ServoYPlus.read() - 100;
+    YMserv_Pos = ServoYMinus.read() - 90;
+
+    // Serial.print("Servo - ");
+    // Serial.print(XMserv_Pos);
+    // Serial.println();
+}
