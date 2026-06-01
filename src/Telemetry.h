@@ -157,9 +157,9 @@ void updatePackets(){
   radiopacket.tlmGyroZ = gz_deg;
 
   // imu integrated data
-  radiopacket.tlmVelX = kalmanvelx;           
-  radiopacket.tlmVelY = kalmanvely;
-  radiopacket.tlmVelZ = kalmanvelz;
+  radiopacket.tlmVelX = intrawvelx;           
+  radiopacket.tlmVelY = intrawvely;
+  radiopacket.tlmVelZ = intrawvelz;
   radiopacket.tlmOriX = oriX;
   radiopacket.tlmOriY = oriY;
   radiopacket.tlmOriZ = oriZ;
@@ -303,14 +303,14 @@ void PerformGroundCommand(const uint8_t* buf, uint8_t len) {
     
     case 7:
 
-      ESC_Throttle = 70;
+      ESC_Throttle = 20;
       Serial.println("COMMAND RECIEVED - MOTOR THRUST 70%");
       commandPacket.cmdMotorState = -1;
       break;
 
     case 2:
 
-      ESC_Throttle = 20;
+      ESC_Throttle = 10;
       Serial.println("COMMAND RECIEVED - MOTOR THRUST 20%");
       commandPacket.cmdMotorState = -1;
       break;

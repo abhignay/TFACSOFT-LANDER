@@ -1,5 +1,3 @@
-#include <Settings.h>
-
 /* States :-
   State0 - INIT - Initialize and debias all sensors
 
@@ -150,7 +148,7 @@ void firePyro(int py2){
     digitalWrite(py2, HIGH);
   }
 
-  if (mainfiringStatus == true && millis() - mainFireTime >= fire_length)
+  if (mainfiringStatus == true && millis() - mainFireTime >= 1500)
   {
     //Stop pyro charge
     digitalWrite(py2, LOW);

@@ -56,6 +56,13 @@ void setup()
 
   centerServo();
 
+  // esc init
+  UpperESC.attach(3);
+  LowerESC.attach(4);
+
+  UpperESC.writeMicroseconds(1000);
+  LowerESC.writeMicroseconds(1000);
+
   thisLoopMicros = lastOriUpdate = micros();
 }
 
@@ -149,14 +156,13 @@ void printOri(){
 
 void loop() 
 {
-  
-  if (millis() - dataMillis >= 20){
-    dataMillis = millis();
-    dataUpdate(); // creates and updates the data variables
-  }
+
+  dataUpdate(); // creates and updates the data variables
+  setESCThrottle(ESC_Throttle);
 
   // sendGCSData(); // print data to serial monitor
   sendPackets(); // send data to ground station
+  
   
   //state machine
   if (state == INIT){

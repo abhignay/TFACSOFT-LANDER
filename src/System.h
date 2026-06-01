@@ -1,8 +1,14 @@
+#include <Servo.h>
+
 // declaring servos
 PWMServo ServoXPlus;
 PWMServo ServoXMinus;
 PWMServo ServoYPlus;
 PWMServo ServoYMinus;
+
+// declaring ESCs
+Servo UpperESC;
+Servo LowerESC;
 
 
 // setting servo "center" positions
@@ -61,8 +67,20 @@ void readServoAngle(){
     XMserv_Pos = ServoXMinus.read() - 83;
     YPserv_Pos = ServoYPlus.read() - 100;
     YMserv_Pos = ServoYMinus.read() - 90;
+}
 
-    // Serial.print("Servo - ");
-    // Serial.print(XMserv_Pos);
-    // Serial.println();
+
+// esc stuff
+int pulse;
+
+// esc throttle setting
+void setESCThrottle(int throttle){
+    if (state != INIT){ // as long as we are not in the initialize state we can change the throttle of the motors
+
+        pulse = map(throttle, 0, 100, 1000, 2000);
+
+        UpperESC.write(pulse);
+        LowerESC.write(pulse);
+
+    }
 }
