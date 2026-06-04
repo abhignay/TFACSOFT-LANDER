@@ -420,7 +420,7 @@ void sendPackets() {
         }
       }
 
-      if (millis() - lastBurstMs >= 217) {
+      if (millis() - lastBurstMs >= 200) {
         updatePackets();              // snapshot sensor data once per burst
         lastBurstMs = millis();
         burstIdx    = 0;
@@ -463,7 +463,7 @@ void sendPackets() {
       // Poll radio mode — returns immediately if still transmitting
       if (rf69.mode() != RHGenericDriver::RHModeTx) {
         // TX complete — start inter-packet gap
-        gapDeadline = millis() + 10;
+        gapDeadline = millis() + 7;
         burstIdx++;
         burstState  = BURST_GAP;
       }
