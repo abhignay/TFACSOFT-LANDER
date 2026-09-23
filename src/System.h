@@ -42,7 +42,7 @@ void servoStartup(){
     if (startupOne == 0 && initMS > 3000){
         if (angleNum <= 34){
             servoStatus = 1;
-            if (millis() - servoStartupMillis >= 300){
+            if (millis() - servoStartupMillis >= 150){
                 servoStartupMillis = millis();
 
                 ServoXPlus.write(anglesXP[angleNum]);
@@ -75,12 +75,12 @@ int pulse;
 
 // esc throttle setting
 void setESCThrottle(int throttle){
-    if (state != INIT){ // as long as we are not in the initialize state we can change the throttle of the motors
+    if (state != INIT && throttle <= 5){ // as long as we are not in the initialize state we can change the throttle of the motors
 
         pulse = map(throttle, 0, 100, 1000, 2000);
 
-        UpperESC.write(pulse);
-        LowerESC.write(pulse);
+        UpperESC.writeMicroseconds(pulse);
+        LowerESC.writeMicroseconds(pulse);
 
     }
 }

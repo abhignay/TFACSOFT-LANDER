@@ -49,10 +49,11 @@ void setup()
   // writeHeader();
 
   // Servo Initialize
-  ServoXPlus.attach(6);
-  ServoXMinus.attach(8);
-  ServoYPlus.attach(5);
-  ServoYMinus.attach(7);
+  /*numbered from left (start of the TVC label) to right  (end of FINS label) in ascending order*/
+  ServoXPlus.attach(6); // 3
+  ServoXMinus.attach(8); // 1
+  ServoYPlus.attach(5); // 4
+  ServoYMinus.attach(7); // 2
 
   centerServo();
 

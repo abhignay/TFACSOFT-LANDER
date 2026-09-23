@@ -203,9 +203,9 @@ void debiasLiDar(){
 }
 
 // rfm69 functions
-void getRFM69Data(){
-  rfmRSSI = rf69.lastRssi();
-}
+// void getRFM69Data(){
+//   rfmRSSI = rf69.lastRssi();
+// }
 
 
 // get battery voltage

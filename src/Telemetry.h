@@ -133,6 +133,7 @@ static const uint8_t BURST_COUNT =
 
 enum BurstState : uint8_t {
   BURST_IDLE,        // waiting for the next interval
+  BURST_RECEIVE,     // recieving packets ONLY
   BURST_SEND,        // call rf69.send() for current packet
   BURST_WAIT_TX,     // poll radio.mode() - no blocking
   BURST_GAP          // tiny non-blocking pause between packets
@@ -142,6 +143,13 @@ static BurstState burstState    = BURST_IDLE;
 static uint8_t    burstIdx      = 0;          // which packet in the burst
 static uint32_t   lastBurstMs   = 0;          // when the last burst started
 static uint32_t   gapDeadline   = 0;          // millis() target for gap end
+static uint32_t   rxStartMs     = 0;          // when we entered BURST_RECEIVE
+static const uint32_t RX_TIMEOUT_MS = 50;     // give up on a partial packet
+
+
+static bool radioIsReceiving() {
+  return rf69.spiRead(RH_RF69_REG_27_IRQFLAGS1) & RH_RF69_IRQFLAGS1_SYNADDRESSMATCH;
+}
 
 // function to update the variables in the struct
 void updatePackets(){
@@ -150,8 +158,8 @@ void updatePackets(){
   --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
   // raw imu data
   radiopacket.tlmAccX = rawax;
-  radiopacket.tlmAccY = kalmanay;
-  radiopacket.tlmAccZ = kalmanaz;
+  radiopacket.tlmAccY = raway;
+  radiopacket.tlmAccZ = rawaz;
   radiopacket.tlmGyroX = gx_deg;
   radiopacket.tlmGyroY = gy_deg;
   radiopacket.tlmGyroZ = gz_deg;
@@ -303,14 +311,14 @@ void PerformGroundCommand(const uint8_t* buf, uint8_t len) {
     
     case 7:
 
-      ESC_Throttle = 20;
+      ESC_Throttle = 10;
       Serial.println("COMMAND RECIEVED - MOTOR THRUST 70%");
       commandPacket.cmdMotorState = -1;
       break;
 
     case 2:
 
-      ESC_Throttle = 10;
+      ESC_Throttle = 4;
       Serial.println("COMMAND RECIEVED - MOTOR THRUST 20%");
       commandPacket.cmdMotorState = -1;
       break;
@@ -410,14 +418,12 @@ void sendPackets() {
   switch (burstState) {
 
     // ----------------------------------------------------------
-    case BURST_IDLE:
-      // listen for ground command
-      if (rf69.available()) {
-        uint8_t buf[RH_RF69_MAX_MESSAGE_LEN];
-        uint8_t len = sizeof(buf);
-        if (rf69.recv(buf, &len) && len > 0) {
-          PerformGroundCommand(buf, len);
-        }
+     case BURST_IDLE: {
+      // a complete packet is waiting, or one is mid-air: go receive it
+      if (rf69.available() || radioIsReceiving()) {
+        rxStartMs  = millis();
+        burstState = BURST_RECEIVE;
+        break;
       }
 
       if (millis() - lastBurstMs >= 200) {
@@ -427,6 +433,23 @@ void sendPackets() {
         burstState  = BURST_SEND;
       }
       break;
+    }
+
+    case BURST_RECEIVE: {
+      // listen for ground command
+      if (rf69.available()) {
+        uint8_t buf[RH_RF69_MAX_MESSAGE_LEN];
+        uint8_t len = sizeof(buf);
+        if (rf69.recv(buf, &len) && len > 0) {
+          PerformGroundCommand(buf, len);
+          Serial.println("packet recvd");
+        }
+      }
+      else if (millis() - rxStartMs > RX_TIMEOUT_MS) {
+        burstState = BURST_IDLE;               // partial/garbled packet, bail out
+      }
+      break;
+    }
 
     // ----------------------------------------------------------
     case BURST_SEND: {
@@ -450,6 +473,7 @@ void sendPackets() {
 
       if (rf69.send(e.ptr, e.len)) {
         burstState = BURST_WAIT_TX;
+
       } else {
         // send() failed (radio busy or error) — retry next loop
         Serial.print(F("WARN: send() busy for packet "));
@@ -459,7 +483,7 @@ void sendPackets() {
     }
 
     // ----------------------------------------------------------
-    case BURST_WAIT_TX:
+    case BURST_WAIT_TX: {
       // Poll radio mode — returns immediately if still transmitting
       if (rf69.mode() != RHGenericDriver::RHModeTx) {
         // TX complete — start inter-packet gap
@@ -468,13 +492,15 @@ void sendPackets() {
         burstState  = BURST_GAP;
       }
       break;
+    }
 
     // ----------------------------------------------------------
-    case BURST_GAP:
+    case BURST_GAP: {
       // Non-blocking pause before sending the next packet
       if (millis() >= gapDeadline) {
         burstState = BURST_SEND;
       }
       break;
+    }
   }
 }
