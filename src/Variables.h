@@ -125,7 +125,7 @@ int YPserv_Pos = 0;
 int YMserv_Pos = 0;
 
 // esc stuff
-int ESC_Throttle;
+int ESC_Throttle = 0;
 
 // covariance variables for testing
 float covarianceax;

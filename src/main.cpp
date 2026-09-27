@@ -9,7 +9,7 @@
 #include <memory.h>
 #include <LED.h>
 #include <State_Machine.h>
-#include <PWMServo.h>
+#include <Servo.h>
 #include <System.h>
 #include <GNC.h>
 #include <Sensors.h>
@@ -34,10 +34,12 @@ void setup()
   pinMode (pyro2, OUTPUT);
 
   // Telemetry Initialize
-  rf69.init();
-  rf69.setFrequency(RF69_FREQ);
-  rf69.setTxPower(20, true);
-  rf69.setEncryptionKey(enc_key);
+  // if (!rf69.init()) {
+  //   Serial.println("RF69 init failed!");
+  // }
+  // rf69.setFrequency(RF69_FREQ);
+  // rf69.setTxPower(20, true);
+  // rf69.setEncryptionKey(enc_key);
 
   // starting memory devices
   // SD.begin(sd_cs);
@@ -58,9 +60,9 @@ void setup()
   centerServo();
 
   // esc init
-  UpperESC.attach(3);
-  LowerESC.attach(4);
-
+  UpperESC.attach(3, 1000, 2000);
+  LowerESC.attach(4, 1000, 2000);
+  
   UpperESC.writeMicroseconds(1000);
   LowerESC.writeMicroseconds(1000);
 
@@ -80,9 +82,8 @@ void dataUpdate(){
   // getRFM69Data();
   batVoltage();
 
-  // read servo angle
+  // // read servo angle
   readServoAngle();
-  
 
   // timing
   initMS = millis();  
@@ -115,54 +116,14 @@ void dataUpdate(){
   prevTime = currTime;
 }
 
-void printOri(){
-  
-  if (millis() - OriMillis >= 40){
-    OriMillis = millis();
-  
-    Serial.print("/*");
-    Serial.print(gx_rads);
-    Serial.print(",");
-    Serial.print(gy_rads);
-    Serial.print(",");
-    Serial.print(gz_rads);
-    Serial.print(",");
-    Serial.print(oriX);
-    Serial.print(",");
-    Serial.print(oriY);
-    Serial.print(",");
-    Serial.print(oriZ);
-    Serial.print(",");
-    Serial.print(rawax);
-    Serial.print(",");
-    Serial.print(raway);
-    Serial.print(",");
-    Serial.print(rawaz);
-    Serial.println("*/");
-
-    // ServoX.write(oriX+90);
-    // ServoY.write(oriY+90);
-
-
-    // Serial.print("/*");
-    // Serial.print(rawalt);
-    // Serial.print(",");
-    // Serial.print(kalmanalt);
-    // Serial.print(",");
-    // Serial.print(displacement);
-    // Serial.println("*/");
-  }
-
-}
-
 void loop() 
 {
 
   dataUpdate(); // creates and updates the data variables
   setESCThrottle(ESC_Throttle);
 
-  // sendGCSData(); // print data to serial monitor
-  sendPackets(); // send data to ground station
+  sendGCSData(); // print data to serial monitor
+  // sendPackets(); // send data to ground station
   
   
   //state machine
@@ -179,6 +140,7 @@ void loop()
     led_pad_idle(); 
     waitForLiftoff(liftoffSignal);
     servoStartup();
+    zeroOri();
     // SlowDataLog(state);
   } 
   else if (state == TAKEOFF){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee

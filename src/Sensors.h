@@ -15,46 +15,80 @@ TFLI2C lidar;
 // gnss funcs
 void getGNSSData(UBX_NAV_PVT_data_t *ubxDataStruct)
 {
-  latitude = ubxDataStruct->lat; // Print the latitude
-  latitude = latitude/10000000;
-  longitude = ubxDataStruct->lon; // Print the longitude
-  longitude = longitude/10000000;
-  gnssSec = ubxDataStruct->sec;
-  gnssSiv = ubxDataStruct->numSV;
-  gnssAlt = ubxDataStruct->hMSL;
-  gnssAlt = gnssAlt/1000;
-  gnssVelX = ubxDataStruct->velN;
-  gnssVelX = gnssVelX/1000;
-  gnssVelY = ubxDataStruct->velE;
-  gnssVelY = gnssVelY/1000;
-  gnssVelZ = ubxDataStruct->velD;
-  gnssVelZ = gnssVelZ/1000;
-  gnssYear = ubxDataStruct->year;
-  gnssMonth = ubxDataStruct->month;
-  gnssDay = ubxDataStruct->day;
-  gnssHour = ubxDataStruct->hour;
-  gnssMinute = ubxDataStruct->min;
-  pDOP = ubxDataStruct->pDOP;
-  pDOP = pDOP / 100.0;
-  gnssFix = ubxDataStruct->fixType;
-
-  gnssPosUnc = ubxDataStruct->vAcc;
-  gnssPosUnc = gnssPosUnc/1000;
-  gnssVelUnc = ubxDataStruct->sAcc;
-  gnssVelUnc = gnssVelUnc/1000;
+  Serial.println(F("Hey! The NAV PVT callback has been called!"));
 }
 
 void gnssData(){
   //gnss variables
   gnss.checkUblox();
+   if (gnss.packetUBXNAVPVT->automaticFlags.flags.bits.callbackCopyValid == true)
+  {
+    // But, we can manually clear the callback flag too. This will prevent the callback from being called!
+    gnss.packetUBXNAVPVT->automaticFlags.flags.bits.callbackCopyValid = false; // Comment this line if you still want the callback to be called
+
+    latitude = gnss.packetUBXNAVPVT->callbackData->lat; // Print the latitude
+    latitude = latitude/10000000;
+    longitude = gnss.packetUBXNAVPVT->callbackData->lon; // Print the longitude
+    longitude = longitude/10000000;
+    gnssSec = gnss.packetUBXNAVPVT->callbackData->sec;
+    gnssSiv = gnss.packetUBXNAVPVT->callbackData->numSV;
+    gnssAlt = gnss.packetUBXNAVPVT->callbackData->hMSL;
+    gnssAlt = gnssAlt/1000;
+    gnssVelX = gnss.packetUBXNAVPVT->callbackData->velN;
+    gnssVelX = gnssVelX/1000;
+    gnssVelY = gnss.packetUBXNAVPVT->callbackData->velE;
+    gnssVelY = gnssVelY/1000;
+    gnssVelZ = gnss.packetUBXNAVPVT->callbackData->velD;
+    gnssVelZ = gnssVelZ/1000;
+    gnssYear = gnss.packetUBXNAVPVT->callbackData->year;
+    gnssMonth = gnss.packetUBXNAVPVT->callbackData->month;
+    gnssDay = gnss.packetUBXNAVPVT->callbackData->day;
+    gnssHour = gnss.packetUBXNAVPVT->callbackData->hour;
+    gnssMinute = gnss.packetUBXNAVPVT->callbackData->min;
+    pDOP = gnss.packetUBXNAVPVT->callbackData->pDOP;
+    pDOP = pDOP / 100.0;
+    gnssFix = gnss.packetUBXNAVPVT->callbackData->fixType;
+
+    gnssPosUnc = gnss.packetUBXNAVPVT->callbackData->vAcc;
+    gnssPosUnc = gnssPosUnc/1000;
+    gnssVelUnc = gnss.packetUBXNAVPVT->callbackData->sAcc;
+    gnssVelUnc = gnssVelUnc/1000;
+  }
   gnss.checkCallbacks();
+}
+
+
+// imu interrupt flags
+volatile bool accel_flag, gyro_flag;
+
+void accel_drdy()
+{
+  accel_flag = true;
+}
+
+void gyro_drdy()
+{
+  gyro_flag = true;
 }
 
 // sensor begin
 void beginSensors(){
-  // starting sensors
+
   accel.begin();
+  accel.setOdr(Bmi088Accel::ODR_100HZ_BW_19HZ);
+  accel.pinModeInt1(Bmi088Accel::PUSH_PULL,Bmi088Accel::ACTIVE_HIGH);
+  accel.mapDrdyInt1(true);
+
   gyro.begin();
+  gyro.setOdr(Bmi088Gyro::ODR_100HZ_BW_12HZ);
+  gyro.pinModeInt3(Bmi088Gyro::PUSH_PULL,Bmi088Gyro::ACTIVE_HIGH);
+  gyro.mapDrdyInt3(true);
+
+  pinMode(9,INPUT);
+  attachInterrupt(9,accel_drdy,RISING);
+  pinMode(16,INPUT);
+  attachInterrupt(16,gyro_drdy,RISING); 
+
   MSXX.begin();
   MSXX.configBaro(BARO_PRESS_D1_OSR_4096, BARO_TEMP_D2_OSR_4096);
   // mag.init();
@@ -66,6 +100,9 @@ void beginSensors(){
   gnss.saveConfigSelective(VAL_CFG_SUBSEC_IOPORT); //Save (only) the communications port settings to flash and BBR
   gnss.setNavigationFrequency(4); //Produce four readings per second, 4Hz
   gnss.setAutoPVTcallbackPtr(&getGNSSData); // Enable automatic NAV PVT messages with callback to printPVTdata
+
+  // make i2c faster
+  Wire.setClock(400000);
 }
 
 
@@ -105,42 +142,34 @@ void getBaroData(){
 //imu functions
 
 void getIMUData(){
+  // only read data when data ready
+  if (accel_flag && gyro_flag) {
+    accel_flag = false;
+    gyro_flag = false;
 
-  // reading data from sensors
-  accel.readSensor();
-  gyro.readSensor();
+    // reading data from sensors
+    accel.readSensor();
+    gyro.readSensor();
 
-  // mss = meters per second squared
-  rawax = accel.getAccelX_mss();
-  raway = accel.getAccelY_mss();
-  rawaz = accel.getAccelZ_mss(); 
+    // mss = meters per second squared
+    rawax = accel.getAccelX_mss();
+    raway = accel.getAccelY_mss();
+    rawaz = accel.getAccelZ_mss(); 
 
-  gax = kalmanax / 9.807; // vertical acceleration in G
-  gaxRaw = rawax / 9.807; // vertical acceleration in G
+    gax = kalmanax / 9.807; // vertical acceleration in G
+    gaxRaw = rawax / 9.807; // vertical acceleration in G
 
-  // gyro variables
-  gx_rads = gyro.getGyroX_rads(); // roll
-  gy_rads = gyro.getGyroY_rads(); // pitch
-  gz_rads = gyro.getGyroZ_rads(); // yaw
+    // gyro variables
+    gx_rads = gyro.getGyroX_rads(); // roll
+    gy_rads = gyro.getGyroY_rads(); // pitch
+    gz_rads = gyro.getGyroZ_rads(); // yaw
 
-  gx_deg = gyro.getGyroX_rads() * RAD_TO_DEG; // roll
-  gy_deg = gyro.getGyroY_rads() * RAD_TO_DEG; // pitch
-  gz_deg = gyro.getGyroZ_rads() * RAD_TO_DEG; // yaw
+    gx_deg = gyro.getGyroX_rads() * RAD_TO_DEG; // roll
+    gy_deg = gyro.getGyroY_rads() * RAD_TO_DEG; // pitch
+    gz_deg = gyro.getGyroZ_rads() * RAD_TO_DEG; // yaw
 
-  imutemp = accel.getTemperature_C(); // celsius, join the club 'merica
-
- 
-  // this is not RELIABLE because we don't got freakin ori :|
-  //integrated velocities
-  if (state == IDLE){
-    displacement = (kalmanvelx * delT) +(0.5*kalmanax*(delT*delT));
+    imutemp = accel.getTemperature_C(); // celsius, join the club 'merica
   }
-  intrawvelx = (rawax * delT);
-  intvelx = intvelx + kalmanax * delT;
-
-  intrawvely = raway * delT;
-  intrawvelz = rawaz * delT;
-
 }
 
 void debiasGyro(){
@@ -244,6 +273,17 @@ void sendGCSData(){
     Serial.print(", ");
     Serial.print(oriZ);
     Serial.print(", ");
+    Serial.print(kalmanalt);
+    Serial.print(", ");
+
+    Serial.print(gnssFix);
+    Serial.print(", ");
+    Serial.print(gnssSiv);
+    Serial.print(", ");
+    Serial.print(gnssPosUnc);
+    Serial.print(", ");
+    Serial.print(gnssVelUnc);
+    Serial.print(", ");
 
     Serial.print(kalmanalt);
     Serial.print(", ");
@@ -259,13 +299,9 @@ void sendGCSData(){
     Serial.print(py2_state);
     Serial.print(", ");
 
-    Serial.print(gnssFix);
+    Serial.print(ontime);
     Serial.print(", ");
-    Serial.print(gnssSiv);
-    Serial.print(", ");
-    Serial.print(gnssPosUnc);
-    Serial.print(", ");
-    Serial.print(gnssVelUnc);
+    Serial.print(flightTime);
     Serial.print(", ");
 
     Serial.print(XPserv_Pos);
@@ -279,19 +315,22 @@ void sendGCSData(){
     Serial.print(servoStatus);
     Serial.print(", ");
 
+    Serial.print(ESC_Throttle);
+    Serial.print(", ");
+
     Serial.print(rfmRSSI);
     Serial.print(", ");
     Serial.print(state);
     Serial.print(", ");
-    Serial.print(0);
+    Serial.print(bVolt);
     Serial.print(", ");
-    Serial.print(flightTime);
+    Serial.print(gnssVelZ);
     Serial.print(", ");
-    Serial.print(ontime);
+    Serial.print(gnssAlt);
     Serial.print(", ");
-    Serial.print(5);
+    Serial.print(0.2);
     Serial.print(", ");
-    Serial.println(ESC_Throttle);
+    Serial.println(5);
 
 
     // Serial.print(state);
@@ -320,4 +359,44 @@ void sendGCSData(){
     // Serial.print(", ");
     // Serial.println(servYneg);
   }
+}
+
+void printOri(){
+  
+  if (millis() - OriMillis >= 40){
+    OriMillis = millis();
+  
+    Serial.print("/*");
+    Serial.print(gx_rads);
+    Serial.print(",");
+    Serial.print(gy_rads);
+    Serial.print(",");
+    Serial.print(gz_rads);
+    Serial.print(",");
+    Serial.print(oriX);
+    Serial.print(",");
+    Serial.print(oriY);
+    Serial.print(",");
+    Serial.print(oriZ);
+    Serial.print(",");
+    Serial.print(rawax);
+    Serial.print(",");
+    Serial.print(raway);
+    Serial.print(",");
+    Serial.print(rawaz);
+    Serial.println("*/");
+
+    // ServoX.write(oriX+90);
+    // ServoY.write(oriY+90);
+
+
+    // Serial.print("/*");
+    // Serial.print(rawalt);
+    // Serial.print(",");
+    // Serial.print(kalmanalt);
+    // Serial.print(",");
+    // Serial.print(displacement);
+    // Serial.println("*/");
+  }
+
 }

@@ -1,10 +1,10 @@
 #include <Servo.h>
 
 // declaring servos
-PWMServo ServoXPlus;
-PWMServo ServoXMinus;
-PWMServo ServoYPlus;
-PWMServo ServoYMinus;
+Servo ServoXPlus;
+Servo ServoXMinus;
+Servo ServoYPlus;
+Servo ServoYMinus;
 
 // declaring ESCs
 Servo UpperESC;
@@ -82,5 +82,23 @@ void setESCThrottle(int throttle){
         UpperESC.writeMicroseconds(pulse);
         LowerESC.writeMicroseconds(pulse);
 
+    }
+}
+
+int thrttle = 0;
+// function for writing throttle to esc from serial
+void writeThrottle(){
+    if (Serial.available()) {
+        String input = Serial.readStringUntil('\n'); // Read user input
+        input.trim(); // Remove newline and spaces
+        thrttle = input.toInt(); // Convert to integer
+
+        if (thrttle >= 0 && thrttle <= 100) {
+        int puulse = map(thrttle, 0, 100, 1000, 2000); // Map to PWM range
+        UpperESC.writeMicroseconds(puulse); // 5% - 9g, 10% - 21g
+        LowerESC.writeMicroseconds(puulse); // 5% - 16g, 10% - 44g
+        } else {
+        Serial.println("Invalid input. Enter a number between 0 and 100.");
+        }
     }
 }

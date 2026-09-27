@@ -4,7 +4,7 @@
 #define PIN 2
 Adafruit_NeoPixel led = Adafruit_NeoPixel(1, PIN);
 
-int buzzer = 15; // buzzer pin is 15
+int buzzer = 15; // buzzer pin is 15 
 unsigned long lastPeriodStart; // just defining the variables for the buzzer to beep without delay
 const int onDuration = 500;
 const int periodDuration = 1000;
@@ -31,7 +31,7 @@ void led_pad_idle()
 {
     led.begin();
     led.show();
-    led.setBrightness(55);
+    led.setBrightness(100);
     pinMode(buzzer, OUTPUT);
     
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
@@ -47,7 +47,7 @@ void led_pad_idle()
 void led_pow_flight(){
     led.begin();
     led.show();
-    led.setBrightness(75);
+    led.setBrightness(100);
     pinMode(buzzer, OUTPUT);
 
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
@@ -63,7 +63,7 @@ void led_pow_flight(){
 void led_coast(){
     led.begin();
     led.show();
-    led.setBrightness(75);
+    led.setBrightness(100);
     pinMode(buzzer, OUTPUT);
     
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
@@ -79,7 +79,7 @@ void led_coast(){
 void led_descent(){
     led.begin();
     led.show();
-    led.setBrightness(75);
+    led.setBrightness(100);
     pinMode(buzzer, OUTPUT);
 
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
@@ -95,7 +95,7 @@ void led_descent(){
 void led_abort(){
     led.begin();
     led.show();
-    led.setBrightness(75);
+    led.setBrightness(100);
     pinMode(buzzer, OUTPUT);
 
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
@@ -111,7 +111,7 @@ void led_abort(){
 void led_under200m(){
     led.begin();
     led.show();
-    led.setBrightness(75);
+    led.setBrightness(100);
     pinMode(buzzer, OUTPUT);
 
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
@@ -127,7 +127,7 @@ void led_under200m(){
 void led_landed(){
     led.begin();
     led.show();
-    led.setBrightness(75);
+    led.setBrightness(100);
     pinMode(buzzer, OUTPUT);
 
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink

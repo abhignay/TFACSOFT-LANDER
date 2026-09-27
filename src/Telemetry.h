@@ -426,7 +426,7 @@ void sendPackets() {
         break;
       }
 
-      if (millis() - lastBurstMs >= 200) {
+      if (millis() - lastBurstMs >= 500) {
         updatePackets();              // snapshot sensor data once per burst
         lastBurstMs = millis();
         burstIdx    = 0;
@@ -452,32 +452,50 @@ void sendPackets() {
     }
 
     // ----------------------------------------------------------
+    // case BURST_SEND: {
+    //   if (burstIdx >= BURST_COUNT) { // all packets sent
+    //     burstState = BURST_IDLE;
+    //     break;
+    //   }
+
+    //   const BurstEntry& e = BURST_ENTRIES[burstIdx];
+
+    //   // Validate size — rf69.send() silently returns false if > 60
+    //   if (e.len > RH_RF69_MAX_MESSAGE_LEN) {
+    //     Serial.print(F("ERROR: packet "));
+    //     Serial.print(burstIdx);
+    //     Serial.print(F(" is "));
+    //     Serial.print(e.len);
+    //     Serial.println(F(" bytes — exceeds 60-byte limit, skipped"));
+    //     burstIdx++;
+    //     break;  // skip this packet, try the next one next loop
+    //   }
+
+    //   if (rf69.send(e.ptr, e.len)) {
+    //     burstState = BURST_WAIT_TX;
+
+    //   } else {
+    //     // send() failed (radio busy or error) — retry next loop
+    //     Serial.print(F("WARN: send() busy for packet "));
+    //     Serial.println(burstIdx);
+    //   }
+    //   break;
+    // }
+
     case BURST_SEND: {
-      if (burstIdx >= BURST_COUNT) { // all packets sent
+      if (burstIdx >= BURST_COUNT) { burstState = BURST_IDLE; break; }
+      const BurstEntry& e = BURST_ENTRIES[burstIdx];
+      if (e.len > RH_RF69_MAX_MESSAGE_LEN) { burstIdx++; break; }
+
+      // guard: only attempt send if we're confident the radio is truly idle
+      if (rf69.mode() == RHGenericDriver::RHModeTx) {
+        // stuck — bail this burst rather than risk a blocking call
         burstState = BURST_IDLE;
         break;
       }
 
-      const BurstEntry& e = BURST_ENTRIES[burstIdx];
-
-      // Validate size — rf69.send() silently returns false if > 60
-      if (e.len > RH_RF69_MAX_MESSAGE_LEN) {
-        Serial.print(F("ERROR: packet "));
-        Serial.print(burstIdx);
-        Serial.print(F(" is "));
-        Serial.print(e.len);
-        Serial.println(F(" bytes — exceeds 60-byte limit, skipped"));
-        burstIdx++;
-        break;  // skip this packet, try the next one next loop
-      }
-
       if (rf69.send(e.ptr, e.len)) {
         burstState = BURST_WAIT_TX;
-
-      } else {
-        // send() failed (radio busy or error) — retry next loop
-        Serial.print(F("WARN: send() busy for packet "));
-        Serial.println(burstIdx);
       }
       break;
     }
