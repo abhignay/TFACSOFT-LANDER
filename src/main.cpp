@@ -33,13 +33,8 @@ void setup()
   pinMode (pyro1, OUTPUT);
   pinMode (pyro2, OUTPUT);
 
-  // Telemetry Initialize
-  // if (!rf69.init()) {
-  //   Serial.println("RF69 init failed!");
-  // }
-  // rf69.setFrequency(RF69_FREQ);
-  // rf69.setTxPower(20, true);
-  // rf69.setEncryptionKey(enc_key);
+  // I2C comms with pad beacon init
+  PadBeacon.begin(Wire);
 
   // starting memory devices
   // SD.begin(sd_cs);
@@ -82,7 +77,7 @@ void dataUpdate(){
   // getRFM69Data();
   batVoltage();
 
-  // // read servo angle
+  // read servo angle
   readServoAngle();
 
   // timing
@@ -116,17 +111,26 @@ void dataUpdate(){
   prevTime = currTime;
 }
 
+uint32_t timmy1;
+uint32_t finalTimmy;
 void loop() 
 {
+  timmy1 = micros();
 
   dataUpdate(); // creates and updates the data variables
   setESCThrottle(ESC_Throttle);
+  writeThrottle();
 
-  sendGCSData(); // print data to serial monitor
+
+  // sendGCSData(); // print data to serial monitor
   // sendPackets(); // send data to ground station
-  
+  sendData();
+  // Serial.println(finalTimmy);
   
   //state machine
+  if (state == ABORT){ // something has gone wrong :(
+    led_abort(); 
+  } 
   if (state == INIT){
     led_init();
     initialize(initMS);
@@ -147,10 +151,11 @@ void loop()
     led_pow_flight();
     // dataLog(state);
     hoveringAltReached(lidarAlt);
+    abortHover(oriX, oriY);
   }
   else if (state == HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
     led_coast();
-    abortHover(abortSignal);
+    abortHover(oriX, oriY);
     // dataLog(state);
     hoverComplete(flightTime);
   }
@@ -170,5 +175,7 @@ void loop()
     eraseFlash();
     offCamera(pyro1, pyro2);
   }
+
+  finalTimmy = micros()- timmy1; 
 
 }  

@@ -1,19 +1,12 @@
-#include <RH_RF69.h>
+#include "I2CTransfer.h"
 
-// RF69 init
-#define RF69_FREQ 434.0 // 434mhz
-#define RF69_CS 20 // cs pin in SPI jst header
-#define RF69_INT 0 // RX Pin in UART jst header 0, or 3 if using lora jst header
+// padbeacon defines
+I2CTransfer PadBeacon;
 
-uint8_t enc_key[] = { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
-                    0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08};
-
-RH_RF69 rf69(RF69_CS, RF69_INT);
-
-// telemetry  vars
+unsigned long lastSend = 0;
 
 #pragma pack(push, 1) // identical byte layout and size
-struct {
+struct __attribute__((packed)) {
   // raw imu data
   float tlmAccX;
   float tlmAccY;
@@ -33,7 +26,7 @@ struct {
 
 } radiopacket; // inertial data 4*13 = 52 bytes
 
-struct {
+struct __attribute__((packed)) {
   // gnss stuff
   float tlmGNSSfix;
   float tlmGNSSsats;
@@ -58,7 +51,7 @@ struct {
 
 } radiopacket2; // gnss + baro + lidar 4*12 = 48 bytes
 
-struct {
+struct __attribute__((packed)) {
   // servo values
   int16_t tlmServXPos;
   int16_t tlmServXNeg;
@@ -80,32 +73,33 @@ struct {
   float tlmgnssVelD;
   float tlmgnssAlt;
 
+} radiopacket3; // servos + tlm general + other misc
 
-} radiopacket3; // servos + tlm general + other misc 4*11 = 44 bytes
-
-struct {
+struct __attribute__((packed)) {
   // camera
-  int8_t cmdCamState;
+  int8_t cmdCamState = -1;
 
   // motors
-  int8_t cmdMotorState;
+  int8_t cmdMotorState = -1;
 
   //calibrations
-  int8_t cmdCalibration;
+  int8_t cmdCalibration = -1;
   
   // test
-  int8_t cmdVehTest;
+  int8_t cmdVehTest = -1;
 
   // servo
   // int8_t cmdServoPos;
 
   // vehicle controls
-  int8_t cmdVehControls;
+  int8_t cmdVehControls = -1;
+
+  // transmission stuff
+  uint8_t cmdID;
 
 } commandPacket; // packet for vehicle command from telemetry 
 
 #pragma pack(pop)
-
 
 // tlm timing
 uint32_t transmitMs; // packet 1
@@ -129,27 +123,6 @@ static const BurstEntry BURST_ENTRIES[] = {
 static const uint8_t BURST_COUNT = 
   (uint8_t)(sizeof(BURST_ENTRIES) / sizeof(BURST_ENTRIES[0]));
 
-//  BURST STATE MACHINE
-
-enum BurstState : uint8_t {
-  BURST_IDLE,        // waiting for the next interval
-  BURST_RECEIVE,     // recieving packets ONLY
-  BURST_SEND,        // call rf69.send() for current packet
-  BURST_WAIT_TX,     // poll radio.mode() - no blocking
-  BURST_GAP          // tiny non-blocking pause between packets
-};
-
-static BurstState burstState    = BURST_IDLE;
-static uint8_t    burstIdx      = 0;          // which packet in the burst
-static uint32_t   lastBurstMs   = 0;          // when the last burst started
-static uint32_t   gapDeadline   = 0;          // millis() target for gap end
-static uint32_t   rxStartMs     = 0;          // when we entered BURST_RECEIVE
-static const uint32_t RX_TIMEOUT_MS = 50;     // give up on a partial packet
-
-
-static bool radioIsReceiving() {
-  return rf69.spiRead(RH_RF69_REG_27_IRQFLAGS1) & RH_RF69_IRQFLAGS1_SYNADDRESSMATCH;
-}
 
 // function to update the variables in the struct
 void updatePackets(){
@@ -224,18 +197,10 @@ void updatePackets(){
 
 }
 
-// ========== Ground Command Dispatch Table ================
+uint32_t tlmTimes;
 
-static const uint8_t UPLINK_SIZES[] = {
-  sizeof(commandPacket),
-};
-static const uint8_t UPLINK_COUNT =
-  sizeof(UPLINK_SIZES) / sizeof(UPLINK_SIZES[0]);
-
-// =======================================================
-
-void PerformGroundCommand(const uint8_t* buf, uint8_t len) {
-  memcpy(&commandPacket, buf, len); // copy data to struct
+// performing ground commands
+void PerformGroundCommand() {
   
   // perform tasks
 
@@ -413,112 +378,38 @@ void PerformGroundCommand(const uint8_t* buf, uint8_t len) {
 
 }
 
+uint8_t lastCmdID = 50; // runs once on bootup :/ lets see how this goes
+bool firstPacket = true;
 
-void sendPackets() {
-  switch (burstState) {
+void sendData(){
 
-    // ----------------------------------------------------------
-     case BURST_IDLE: {
-      // a complete packet is waiting, or one is mid-air: go receive it
-      if (rf69.available() || radioIsReceiving()) {
-        rxStartMs  = millis();
-        burstState = BURST_RECEIVE;
-        break;
-      }
+  // updating telemetry packets with real data
+  updatePackets();
 
-      if (millis() - lastBurstMs >= 500) {
-        updatePackets();              // snapshot sensor data once per burst
-        lastBurstMs = millis();
-        burstIdx    = 0;
-        burstState  = BURST_SEND;
-      }
-      break;
-    }
+  // use this variable to keep track of how many
+  // bytes we're stuffing in the transmit buffer
+  uint16_t sendSize = 0;
 
-    case BURST_RECEIVE: {
-      // listen for ground command
-      if (rf69.available()) {
-        uint8_t buf[RH_RF69_MAX_MESSAGE_LEN];
-        uint8_t len = sizeof(buf);
-        if (rf69.recv(buf, &len) && len > 0) {
-          PerformGroundCommand(buf, len);
-          Serial.println("packet recvd");
-        }
-      }
-      else if (millis() - rxStartMs > RX_TIMEOUT_MS) {
-        burstState = BURST_IDLE;               // partial/garbled packet, bail out
-      }
-      break;
-    }
+  ///////////////////////////////////////// Stuff buffer with struct
+  sendSize = PadBeacon.txObj(radiopacket, sendSize);
 
-    // ----------------------------------------------------------
-    // case BURST_SEND: {
-    //   if (burstIdx >= BURST_COUNT) { // all packets sent
-    //     burstState = BURST_IDLE;
-    //     break;
-    //   }
+  sendSize = PadBeacon.txObj(radiopacket2, sendSize);
 
-    //   const BurstEntry& e = BURST_ENTRIES[burstIdx];
+  sendSize = PadBeacon.txObj(radiopacket3, sendSize);
 
-    //   // Validate size — rf69.send() silently returns false if > 60
-    //   if (e.len > RH_RF69_MAX_MESSAGE_LEN) {
-    //     Serial.print(F("ERROR: packet "));
-    //     Serial.print(burstIdx);
-    //     Serial.print(F(" is "));
-    //     Serial.print(e.len);
-    //     Serial.println(F(" bytes — exceeds 60-byte limit, skipped"));
-    //     burstIdx++;
-    //     break;  // skip this packet, try the next one next loop
-    //   }
+  ///////////////////////////////////////// Send buffer
+  if (millis() - tlmTimes >= 100){
+    tlmTimes = millis();
+    PadBeacon.sendData(sendSize);
+  }
+  
+  if (Wire.requestFrom(0x09, sizeof(commandPacket)) == sizeof(commandPacket)) {
+    Wire.readBytes((uint8_t*)&commandPacket, sizeof(commandPacket));
+  
 
-    //   if (rf69.send(e.ptr, e.len)) {
-    //     burstState = BURST_WAIT_TX;
-
-    //   } else {
-    //     // send() failed (radio busy or error) — retry next loop
-    //     Serial.print(F("WARN: send() busy for packet "));
-    //     Serial.println(burstIdx);
-    //   }
-    //   break;
-    // }
-
-    case BURST_SEND: {
-      if (burstIdx >= BURST_COUNT) { burstState = BURST_IDLE; break; }
-      const BurstEntry& e = BURST_ENTRIES[burstIdx];
-      if (e.len > RH_RF69_MAX_MESSAGE_LEN) { burstIdx++; break; }
-
-      // guard: only attempt send if we're confident the radio is truly idle
-      if (rf69.mode() == RHGenericDriver::RHModeTx) {
-        // stuck — bail this burst rather than risk a blocking call
-        burstState = BURST_IDLE;
-        break;
-      }
-
-      if (rf69.send(e.ptr, e.len)) {
-        burstState = BURST_WAIT_TX;
-      }
-      break;
-    }
-
-    // ----------------------------------------------------------
-    case BURST_WAIT_TX: {
-      // Poll radio mode — returns immediately if still transmitting
-      if (rf69.mode() != RHGenericDriver::RHModeTx) {
-        // TX complete — start inter-packet gap
-        gapDeadline = millis() + 7;
-        burstIdx++;
-        burstState  = BURST_GAP;
-      }
-      break;
-    }
-
-    // ----------------------------------------------------------
-    case BURST_GAP: {
-      // Non-blocking pause before sending the next packet
-      if (millis() >= gapDeadline) {
-        burstState = BURST_SEND;
-      }
-      break;
+    if (commandPacket.cmdID != lastCmdID) {
+      lastCmdID = commandPacket.cmdID;
+      PerformGroundCommand();                  // runs once per button press
     }
   }
 }

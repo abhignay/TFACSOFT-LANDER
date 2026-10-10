@@ -83,6 +83,16 @@ void setESCThrottle(int throttle){
         LowerESC.writeMicroseconds(pulse);
 
     }
+
+    // safety motor cutoff
+    if (state == ABORT){ // cutoff motor thrust
+
+        UpperESC.writeMicroseconds(1000);
+        LowerESC.writeMicroseconds(1000);
+
+        ESC_Throttle = 0; // setting throttle to 0 as a backup
+
+    }
 }
 
 int thrttle = 0;

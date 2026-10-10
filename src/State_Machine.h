@@ -8,8 +8,10 @@
 
   State3 - HOVER - At our desired altitude, hold altitude, attitude and position
   
-  State4 - ABORT - If there is any anomaly during flight, the GCS operator will send an abort command from the GCS,
-  vehicle will ignore hover time and immediately descend and land
+  State4 - ABORT - Cutoff motor, switch to landed. 
+
+  In the future if there is any anomaly during flight, the GCS operator will send an abort command from the 
+  GCS, vehicle will ignore hover time and immediately descend and land
 
   State5 - DESCENT  - after a set period of time, lower the craft to ground level
 
@@ -24,6 +26,7 @@ enum FlightState{
   IDLE,
   TAKEOFF,
   HOVER,
+  ABORT,
   DESCENT,
   LANDED,
   PARTY
@@ -89,9 +92,9 @@ void hoverComplete(float fltTime){
 }
 
 // ABORT state func
-void abortHover(bool abortCommand){
-  if (abortCommand == true){
-    state = DESCENT;
+void abortHover(float oriX, float oriY){ //pitch, yaw
+  if (oriX > 45.0 || oriY > 45.0){ // angle set to 45 degree
+    state = ABORT;
   }
 }
 

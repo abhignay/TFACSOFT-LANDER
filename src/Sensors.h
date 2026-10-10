@@ -315,7 +315,7 @@ void sendGCSData(){
     Serial.print(servoStatus);
     Serial.print(", ");
 
-    Serial.print(ESC_Throttle);
+    Serial.print(thrttle);
     Serial.print(", ");
 
     Serial.print(rfmRSSI);

@@ -95,7 +95,7 @@ void led_descent(){
 void led_abort(){
     led.begin();
     led.show();
-    led.setBrightness(100);
+    led.setBrightness(250);
     pinMode(buzzer, OUTPUT);
 
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
