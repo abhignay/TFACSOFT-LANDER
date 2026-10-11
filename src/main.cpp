@@ -119,11 +119,10 @@ void loop()
 
   dataUpdate(); // creates and updates the data variables
   setESCThrottle(ESC_Throttle);
-  writeThrottle();
+  // writeThrottle();
 
 
   // sendGCSData(); // print data to serial monitor
-  // sendPackets(); // send data to ground station
   sendData();
   // Serial.println(finalTimmy);
   

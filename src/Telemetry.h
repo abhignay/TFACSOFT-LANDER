@@ -101,29 +101,6 @@ struct __attribute__((packed)) {
 
 #pragma pack(pop)
 
-// tlm timing
-uint32_t transmitMs; // packet 1
-
-// packets are sent in a "burst" structured as a queue
-struct BurstEntry {
-  const uint8_t* ptr; // the packet struct
-  uint8_t len; // length of packet
-};
-
-// macro for packet and size
-#define PKT(s)  { (const uint8_t*)&(s), sizeof(s) }
-
-static const BurstEntry BURST_ENTRIES[] = {
-  // all the packets we need
-  PKT(radiopacket),
-  PKT(radiopacket2),
-  PKT(radiopacket3),
-};
-
-static const uint8_t BURST_COUNT = 
-  (uint8_t)(sizeof(BURST_ENTRIES) / sizeof(BURST_ENTRIES[0]));
-
-
 // function to update the variables in the struct
 void updatePackets(){
 
