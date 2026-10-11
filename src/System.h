@@ -1,14 +1,15 @@
-#include <Servo.h>
+// #include <Servo.h>
+#include <PWMServo.h>
 
 // declaring servos
-Servo ServoXPlus;
-Servo ServoXMinus;
-Servo ServoYPlus;
-Servo ServoYMinus;
+PWMServo ServoXPlus;
+PWMServo ServoXMinus;
+PWMServo ServoYPlus;
+PWMServo ServoYMinus;
 
 // declaring ESCs
-Servo UpperESC;
-Servo LowerESC;
+PWMServo UpperESC;
+PWMServo LowerESC;
 
 
 // setting servo "center" positions
@@ -75,20 +76,20 @@ int pulse;
 
 // esc throttle setting
 void setESCThrottle(int throttle){
-    if (state != INIT && throttle <= 5){ // as long as we are not in the initialize state we can change the throttle of the motors
+    if (state != INIT && throttle <= 10){ // as long as we are not in the initialize state we can change the throttle of the motors
 
-        pulse = map(throttle, 0, 100, 1000, 2000);
+        pulse = map(throttle, 0, 100, 0, 180);
 
-        UpperESC.writeMicroseconds(pulse);
-        LowerESC.writeMicroseconds(pulse);
+        UpperESC.write(pulse);
+        LowerESC.write(pulse);
 
     }
 
     // safety motor cutoff
     if (state == ABORT){ // cutoff motor thrust
 
-        UpperESC.writeMicroseconds(1000);
-        LowerESC.writeMicroseconds(1000);
+        UpperESC.write(0);
+        LowerESC.write(0);
 
         ESC_Throttle = 0; // setting throttle to 0 as a backup
 
@@ -104,9 +105,9 @@ void writeThrottle(){
         thrttle = input.toInt(); // Convert to integer
 
         if (thrttle >= 0 && thrttle <= 100) {
-        int puulse = map(thrttle, 0, 100, 1000, 2000); // Map to PWM range
-        UpperESC.writeMicroseconds(puulse); // 5% - 9g, 10% - 21g
-        LowerESC.writeMicroseconds(puulse); // 5% - 16g, 10% - 44g
+        int puulse = map(thrttle, 0, 100, 0, 180); // Map to PWM range
+        UpperESC.write(puulse); // 5% - 9g, 10% - 21g
+        LowerESC.write(puulse); // 5% - 16g, 10% - 44g
         } else {
         Serial.println("Invalid input. Enter a number between 0 and 100.");
         }

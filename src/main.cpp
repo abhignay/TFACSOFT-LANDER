@@ -58,8 +58,8 @@ void setup()
   UpperESC.attach(3, 1000, 2000);
   LowerESC.attach(4, 1000, 2000);
   
-  UpperESC.writeMicroseconds(1000);
-  LowerESC.writeMicroseconds(1000);
+  UpperESC.write(0);
+  LowerESC.write(0);
 
   thisLoopMicros = lastOriUpdate = micros();
 }

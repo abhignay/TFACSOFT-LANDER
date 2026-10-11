@@ -260,7 +260,7 @@ void PerformGroundCommand() {
 
     case 2:
 
-      ESC_Throttle = 4;
+      ESC_Throttle = 5;
       Serial.println("COMMAND RECIEVED - MOTOR THRUST 20%");
       commandPacket.cmdMotorState = -1;
       break;
