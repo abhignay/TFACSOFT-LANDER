@@ -122,7 +122,7 @@ void loop()
   // writeThrottle();
 
 
-  // sendGCSData(); // print data to serial monitor
+  sendGCSData(); // print data to serial monitor
   sendData();
   // Serial.println(finalTimmy);
   

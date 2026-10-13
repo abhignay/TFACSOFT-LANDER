@@ -377,10 +377,10 @@ void sendData(){
   ///////////////////////////////////////// Send buffer
   if (millis() - tlmTimes >= 100){
     tlmTimes = millis();
-    PadBeacon.sendData(sendSize);
+    PadBeacon.sendData(sendSize, 0, 0x60);
   }
   
-  if (Wire.requestFrom(0x09, sizeof(commandPacket)) == sizeof(commandPacket)) {
+  if (Wire.requestFrom(0x60, sizeof(commandPacket)) == sizeof(commandPacket)) {
     Wire.readBytes((uint8_t*)&commandPacket, sizeof(commandPacket));
   
 
