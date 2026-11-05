@@ -111,20 +111,15 @@ void dataUpdate(){
   prevTime = currTime;
 }
 
-uint32_t timmy1;
-uint32_t finalTimmy;
+
 void loop() 
 {
-  timmy1 = micros();
-
   dataUpdate(); // creates and updates the data variables
   setESCThrottle(ESC_Throttle);
-  // writeThrottle();
 
 
   sendGCSData(); // print data to serial monitor
   sendData();
-  // Serial.println(finalTimmy);
   
   //state machine
   if (state == ABORT){ // something has gone wrong :(
@@ -174,7 +169,5 @@ void loop()
     eraseFlash();
     offCamera(pyro1, pyro2);
   }
-
-  finalTimmy = micros()- timmy1; 
 
 }  
