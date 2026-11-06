@@ -19,3 +19,5 @@ void getOri(float gyroX, float gyroY, float gyroZ){
     oriY = (oriMeasure.pitch * RAD_TO_DEG); // pitch
     oriZ = (oriMeasure.yaw * RAD_TO_DEG); // yaw
 }
+
+// PID timings

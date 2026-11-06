@@ -1,6 +1,6 @@
-// #include <Servo.h>
 #include <PWMServo.h>
 
+/*--------------------------------------------------------------------------------------------DEFINITIONS---------------------------------------------------------------------------------------------------------*/
 // declaring servos
 PWMServo ServoXPlus;
 PWMServo ServoXMinus;
@@ -11,12 +11,43 @@ PWMServo ServoYMinus;
 PWMServo UpperESC;
 PWMServo LowerESC;
 
+// timings
+uint32_t servoStartupMillis;
+
+// servo misc
+int angleNum;
+int startupOne = 0;
+
+// esc misc
+int pulse;
+int thrttle = 0;
+
+// others
+using namespace BLA;
+
+/*------------------------------------------------------------------------------------------INITIALIZATION---------------------------------------------------------------------------------------------------------*/
 
 // setting servo "center" positions
 int centerXP = 95;
 int centerXN = 83;
 int centerYP = 100;
 int centerYN = 90;
+
+// angle cycle for each servo
+int anglesXP[35] = {centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP};
+int anglesXN[35] = {centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN + 45, centerXN, centerXN - 45, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN + 45, centerXN, centerXN - 45, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN - 45, centerXN, centerXN + 45, centerXN};
+int anglesYP[35] = {centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP + 45, centerYP, centerYP - 45, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP + 45, centerYP, centerYP - 45, centerYP, centerYP, centerYP - 45, centerYP, centerYP + 45, centerYP};
+int anglesYN[35] = {centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN - 45, centerYN, centerYN + 45, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN - 45, centerYN, centerYN + 45, centerYN, centerYN, centerYN - 45, centerYN, centerYN + 45, centerYN};
+
+// mixer matrix
+BLA::Matrix<3, 4> MAT_vaneMixer = {
+    -1, 0, 1,
+    0, -1, 1,
+    1, 0, 1,
+    0, 1, 1
+};
+
+/*------------------------------------------------------------------------------------------SERVO FUNCTIONS---------------------------------------------------------------------------------------------------------*/
 
 void centerServo(){
 
@@ -27,16 +58,6 @@ void centerServo(){
     ServoYMinus.write(centerYN);
 
 };
-
-uint32_t servoStartupMillis;
-int angleNum;
-int startupOne = 0;
-
-// angle cycle for each servo
-int anglesXP[35] = {centerXP, centerXP, centerXP - 50, centerXP, centerXP + 50, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP - 50, centerXP, centerXP + 50, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP - 50, centerXP, centerXP + 50, centerXP};
-int anglesXN[35] = {centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN + 50, centerXN, centerXN - 50, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN + 50, centerXN, centerXN - 50, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN - 50, centerXN, centerXN + 50, centerXN};
-int anglesYP[35] = {centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP + 50, centerYP, centerYP - 50, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP + 50, centerYP, centerYP - 50, centerYP, centerYP, centerYP - 50, centerYP, centerYP + 50, centerYP};
-int anglesYN[35] = {centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN - 50, centerYN, centerYN + 50, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN - 50, centerYN, centerYN + 50, centerYN, centerYN, centerYN - 50, centerYN, centerYN + 50, centerYN};
 
 
 void servoStartup(){
@@ -63,6 +84,11 @@ void servoStartup(){
 
 };
 
+// give PID angles as mixer inputs and get individual servo angles
+void writeServoAngles(){
+
+}
+
 void readServoAngle(){
     XPserv_Pos = ServoXPlus.read() - 95;
     XMserv_Pos = ServoXMinus.read() - 83;
@@ -70,9 +96,9 @@ void readServoAngle(){
     YMserv_Pos = ServoYMinus.read() - 90;
 }
 
+/*------------------------------------------------------------------------------------------ESC FUNCTIONS---------------------------------------------------------------------------------------------------------*/
 
-// esc stuff
-int pulse;
+
 
 // esc throttle setting
 void setESCThrottle(int throttle){
@@ -96,7 +122,7 @@ void setESCThrottle(int throttle){
     }
 }
 
-int thrttle = 0;
+
 // function for writing throttle to esc from serial
 void writeThrottle(){
     if (Serial.available()) {
