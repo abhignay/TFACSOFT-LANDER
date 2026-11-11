@@ -21,10 +21,10 @@ void led_init(){
     led.setPixelColor( 0, blink * 161, blink * 216, blink * 139); // white
     led.show();
 
-    if (millis()- lastPeriodStart >= periodDuration){
-        lastPeriodStart = millis();
-        tone(buzzer, 1567, onDuration); // play 2451 Hz tone in background for 'onDuration'
-    }
+    // if (millis()- lastPeriodStart >= periodDuration){
+    //     lastPeriodStart = millis();
+    //     tone(buzzer, 1567, onDuration); // play 2451 Hz tone in background for 'onDuration'
+    // }
 }
 
 void led_pad_idle()
@@ -38,10 +38,10 @@ void led_pad_idle()
     led.setPixelColor( 0, blink * 0, blink * 255, blink * 0); // green
     led.show();
   
-    if (millis()- lastPeriodStart >= periodDuration){
-        lastPeriodStart = millis();
-        tone(buzzer, 2451, onDuration); // play 2451 Hz tone in background for 'onDuration'
-    }
+    // if (millis()- lastPeriodStart >= periodDuration){
+    //     lastPeriodStart = millis();
+    //     tone(buzzer, 2451, onDuration); // play 2451 Hz tone in background for 'onDuration'
+    // }
 }
 
 void led_pow_flight(){
@@ -54,10 +54,10 @@ void led_pow_flight(){
     led.setPixelColor( 0, blink * 255, blink * 255, blink * 255); // white
     led.show();
     
-    if (millis()- lastPeriodStart >= periodDuration){
-        lastPeriodStart = millis();
-        tone(buzzer, 1750, onDuration); // play 2451 Hz tone in background for 'onDuration'
-    }
+    // if (millis()- lastPeriodStart >= periodDuration){
+    //     lastPeriodStart = millis();
+    //     tone(buzzer, 1750, onDuration); // play 2451 Hz tone in background for 'onDuration'
+    // }
 }
 
 void led_coast(){
@@ -102,10 +102,10 @@ void led_abort(){
     led.setPixelColor( 0, blink * 255, blink * 0, blink * 0); // red
     led.show();
     
-    if (millis()- lastPeriodStart >= periodDuration){
-        lastPeriodStart = millis();
-        tone(buzzer, 1234, onDuration); // play 2451 Hz tone in background for 'onDuration'
-    }
+    // if (millis()- lastPeriodStart >= periodDuration){
+    //     lastPeriodStart = millis();
+    //     tone(buzzer, 1234, onDuration); // play 2451 Hz tone in background for 'onDuration'
+    // }
 }
 
 void led_under200m(){

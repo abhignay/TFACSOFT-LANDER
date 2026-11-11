@@ -33,17 +33,17 @@ void setup()
   pinMode (pyro1, OUTPUT);
   pinMode (pyro2, OUTPUT);
 
+  // starting memory devices
+  SD.begin(sd_cs);
+  SerialFlash.begin(flash_cs);
+
+  openFile();
+  openFlashFile();
+
+  writeHeader();
+
   // I2C comms with pad beacon init
   PadBeacon.begin(Wire);
-
-  // starting memory devices
-  // SD.begin(sd_cs);
-  // SerialFlash.begin(flash_cs);
-
-  // openFile();
-  // openFlashFile();
-
-  // writeHeader();
 
   // Servo Initialize
   /*numbered from left (start of the TVC label) to right  (end of FINS label) in ascending order*/
@@ -119,7 +119,7 @@ void loop()
 
 
   sendGCSData(); // print data to serial monitor
-  sendData();
+  // sendData();
   
   //state machine
   if (state == ABORT){ // something has gone wrong :(
@@ -138,29 +138,30 @@ void loop()
     led_pad_idle(); 
     waitForLiftoff(liftoffSignal);
     servoStartup();
-    zeroOri();
-    // SlowDataLog(state);
+    // zeroOri();
+    SlowDataLog(state);
+    abortHover(oriX, oriY);
   } 
   else if (state == TAKEOFF){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee
     led_pow_flight();
-    // dataLog(state);
+    dataLog(state);
     hoveringAltReached(lidarAlt);
     abortHover(oriX, oriY);
   }
   else if (state == HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
     led_coast();
     abortHover(oriX, oriY);
-    // dataLog(state);
+    dataLog(state);
     hoverComplete(flightTime);
   }
   else if (state == DESCENT){ // we have reached apogee deploy drogue parachute
     led_descent();
-    // dataLog(state); 
+    dataLog(state); 
     landed_check(lidarAlt);
   }
   else if (state == LANDED){ // we have landed transferring data from flash to micro sd
     led_landed();
-    // dumpData();
+    dumpData();
 
     party_switch();
   }

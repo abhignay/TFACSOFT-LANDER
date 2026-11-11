@@ -75,7 +75,7 @@ void ComputePID(){
 void TunePID(double Kp, double Ki, double Kd){
     
     double SampleTimeInSec = ((double)SampleTime)/1000;
-    kp = Kp
+    kp = Kp;
     ki = Ki * SampleTimeInSec;
     kd = Kd/SampleTime;
 
@@ -85,8 +85,8 @@ void PID_SampleTime(int NewSampleTime){
     if (NewSampleTime > 0){
         double ratio = (double)NewSampleTime/(double)SampleTime;
 
-        ki *= ratio
-        kd /= ratio
+        ki *= ratio;
+        kd /= ratio;
         SampleTime = (unsigned long)NewSampleTime;
     }
     
@@ -98,7 +98,7 @@ void SetOutputLimits (double Min, double Max){
     outMax = Max;
 
     if (Output > outMax) Output = outMax;
-    else if (Output < outMin) = Output = outMin;
+    else if (Output < outMin) Output = outMin;
 
     if (ITerm > outMax) ITerm = outMax;
     else if (ITerm <outMin) ITerm = outMin;
