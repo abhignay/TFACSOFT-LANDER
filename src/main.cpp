@@ -124,8 +124,13 @@ void loop()
   //state machine
   if (state == ABORT){ // something has gone wrong :(
     led_abort(); 
+    centerVanes();
+    killThrottle();
+
+    dumpData();
+    party_switch();
   } 
-  if (state == INIT){
+  if (state == INIT){ // initialize TFAC
     led_init();
     initialize(initMS);
     debiasBaro();

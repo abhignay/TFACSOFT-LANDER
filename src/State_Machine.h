@@ -93,7 +93,7 @@ void hoverComplete(float fltTime){
 
 // ABORT state func
 void abortHover(float oriX, float oriY){ //pitch, yaw
-  if (oriX > 45.0 || oriY > 45.0){ // angle set to 45 degree
+  if (oriX > 45.0 || oriY > 45.0 || oriX < -45.0 || oriY < -45.0){ // angle set to 45 degree
     state = ABORT;
   }
 }
@@ -103,17 +103,9 @@ void abortHover(float oriX, float oriY){ //pitch, yaw
 unsigned long landedtimecheck;
 
 void landed_check(float lAlt){
-  // if (lAlt < 5){ // altitude less than 5cm 
-
-    // landedtimecheck = millis();
-    // while(millis() < landedtimecheck + 5000){
-    //   //wait approx 5000 ms
-    // }
-
   if (lAlt < 5){
     state = LANDED;
   }
-  // }
 }
 
 /*No functions for landed because the only one is dumpData(); and that is in memory.h*/
@@ -134,6 +126,18 @@ void offCamera(int py1, int py2){
   }
     
   oneLoop = 5;
+}
+
+// ABORT state func
+void centerVanes(){ // center servos in case of an abort
+  ServoXPlus.write(centerXP);
+  ServoXMinus.write(centerXN);
+  ServoYPlus.write(centerYP);
+  ServoYMinus.write(centerYN);
+}
+
+void killThrottle(){
+  ESC_Throttle = 0; // set throttle to 0 in case of an abort
 }
 
 // general functions
