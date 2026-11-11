@@ -143,9 +143,9 @@ void writeHeader() {
   file.print(F(",Kal_Acc_x_G"));
 
   // gyro
-  file.print(F(",Gyro_x_rps"));
-  file.print(F(",Gyro_y_rps"));
-  file.print(F(",Gyro_z_rps"));
+  file.print(F(",Gyro_x_dps"));
+  file.print(F(",Gyro_y_dps"));
+  file.print(F(",Gyro_z_dps"));
 
   file.print(F(",Ori_X_degree"));
   file.print(F(",Ori_Y_degree"));
@@ -235,6 +235,7 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.state );
         file.print( "," );
+
         file.print( flashData.accx );
         file.print( "," );
         file.print( flashData.accy );
@@ -245,32 +246,38 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.gaxkal );
         file.print( "," );
+
         file.print( flashData.gx );
         file.print( "," );
         file.print( flashData.gy );
         file.print( "," );
         file.print( flashData.gz );        
         file.print( "," );
+
         file.print( flashData.orix );
         file.print( "," );
         file.print( flashData.oriy );
         file.print( "," );
         file.print( flashData.oriz );        
         file.print( "," );
+
         file.print( flashData.kalalt );
         file.print( "," );
+
         file.print( flashData.kalax );
         file.print( "," );
         file.print( flashData.kalay );
         file.print( "," );
         file.print( flashData.kalaz );
         file.print( "," );
+
         file.print( flashData.kalvelx );
         file.print( "," );
         file.print( flashData.kalvely );
         file.print( "," );
         file.print( flashData.kalvelz );
         file.print( "," );
+
         file.print( flashData.intvelx );
         file.print( "," );
         file.print( flashData.intvelxf );
@@ -279,6 +286,7 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.intvelz );
         file.print( "," );
+
         file.print( flashData.lat, 7 );
         file.print( "," );
         file.print( flashData.lon, 7) ;
@@ -313,6 +321,7 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.gnssTypeFix );
         file.print( "," );
+
         file.print( flashData.covalt );
         file.print( "," );
         file.print( flashData.covax );
@@ -323,22 +332,26 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.covvel );
         file.print( "," );
+
         file.print( flashData.rawalt );
         file.print( "," );
         file.print( flashData.pres );
         file.print( "," );
+
         file.print( flashData.imutemp );
         file.print( "," );
         file.print( flashData.barotemp );
         file.print( "," );
         file.print( flashData.avgtemp );
         file.print( "," );
+
         file.print( flashData.magx );
         file.print( "," );
         file.print( flashData.magy );
         file.print( "," );
         file.print( flashData.magz );
         file.print( "," );
+        
         file.print( flashData.py1_fire );
         file.print( "," );
         file.println( flashData.py2_fire );
@@ -377,9 +390,9 @@ void updateFlashData(int state){
   flashData.gaxkal = gax;
 
   // gyro
-  flashData.gx = gx_rads;
-  flashData.gy = gy_rads;
-  flashData.gz = gz_rads;
+  flashData.gx = gx_deg;
+  flashData.gy = gy_deg;
+  flashData.gz = gz_deg;
 
   // filtered data
   flashData.kalalt = kalmanalt;
