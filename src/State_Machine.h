@@ -129,12 +129,12 @@ void offCamera(int py1, int py2){
 }
 
 // ABORT state func
-void centerVanes(){ // center servos in case of an abort
-  ServoXPlus.write(centerXP);
-  ServoXMinus.write(centerXN);
-  ServoYPlus.write(centerYP);
-  ServoYMinus.write(centerYN);
-}
+// void centerVanes(){ // center servos in case of an abort
+//   ServoXPlus.write(centerXP);
+//   ServoXMinus.write(centerXN);
+//   ServoYPlus.write(centerYP);
+//   ServoYMinus.write(centerYN);
+// }
 
 void killThrottle(){
   ESC_Throttle = 0; // set throttle to 0 in case of an abort

@@ -70,6 +70,7 @@ struct flashDataType{
   float oriz;
 
   // filtered data
+  float lidaarALT;
   float kalalt;
 
   float kalax;
@@ -110,6 +111,14 @@ struct flashDataType{
   //pyro
   int py1_fire;
   int py2_fire;
+
+  // pid
+  float pido_kp;
+  float pidi_kp;
+  float pidi_ki;
+  float angError;
+  float pidOutput;
+  float pidSampleTime;
 
 } flashData;
 
@@ -153,6 +162,7 @@ void writeHeader() {
 
 
   // filtered data
+  file.print(F(",LiDAR_Alt_m"));
   file.print(F(",Kal_Alt_m"));
 
   file.print(F(",Kal_Acc_x_mss"));
@@ -212,6 +222,13 @@ void writeHeader() {
   file.print(F(",Py1_Fire"));
   file.print(F(",Py2_Fire"));
 
+  file.print(F(",Outer_Kp"));
+  file.print(F(",Inner_Kp"));
+  file.print(F(",Inner_Ki"));
+  file.print(F(",Error"));
+  file.print(F(",PID_OUT"));
+  file.print(F(",PID-Sample_Time"));
+
   file.println();
   file.flush();
 }
@@ -260,7 +277,9 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.oriz );        
         file.print( "," );
-
+        
+        file.print( flashData.lidaarALT );        
+        file.print( "," );
         file.print( flashData.kalalt );
         file.print( "," );
 
@@ -354,7 +373,22 @@ void dumpData(){
         
         file.print( flashData.py1_fire );
         file.print( "," );
-        file.println( flashData.py2_fire );
+        file.print( flashData.py2_fire );
+        
+        file.print( "," );
+        file.print( flashData.pido_kp );
+        file.print( "," );
+        file.print( flashData.pidi_kp );
+        file.print( "," );
+        file.print( flashData.pidi_ki );
+        file.print( "," );
+        file.print( flashData.angError );
+        file.print( "," );
+        file.print( flashData.pidOutput );
+        file.print( "," );
+        file.println( flashData.pidSampleTime );
+
+        
       }
     } while ( flashData.dataNumber != 0xFFFFFFFF );
     file.close();
@@ -394,7 +428,12 @@ void updateFlashData(int state){
   flashData.gy = gy_deg;
   flashData.gz = gz_deg;
 
+  flashData.orix = oriX;
+  flashData.oriy = oriY;
+  flashData.oriz = oriZ;
+
   // filtered data
+  flashData.lidaarALT = lidarAlt;
   flashData.kalalt = kalmanalt;
 
   flashData.kalax = kalmanax;
@@ -455,6 +494,15 @@ void updateFlashData(int state){
   //pyro
   flashData.py1_fire = py1_state;
   flashData.py2_fire = py2_state;
+
+  //pid
+  flashData.pido_kp = p_Kp_outer;
+  flashData.pidi_kp = p_kp;
+  flashData.pidi_ki = p_ITerm;
+  flashData.angError = accPitchError;
+  flashData.pidOutput = Output;
+  flashData.pidSampleTime = pidDelT;
+
 
 }
 

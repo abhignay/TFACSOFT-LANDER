@@ -6,16 +6,8 @@ uint64_t thisLoopMicros = 0; // Stores microsecond timestamp for current loop
 uint64_t lastOriUpdate = 0; // Stores microsecond timestamp for last time orientation updated
 
 // PID timings
-unsigned long lastPIDTime;
-double Input, Output, Setpoint;
-double ITerm, lastInput;
-double errSum, lastErr;
-int SampleTime = 20; //20ms
-double outMin, outMax;
 
-// pid gains
-double Kp_outer = 2;
-double kp, ki, kd;
+
 
 /*------------------------------------------------------------------------------------------INITIALIZATION---------------------------------------------------------------------------------------------------------*/
 Orientation ori; // Main orientation measurement
@@ -38,55 +30,11 @@ void getOri(float gyroX, float gyroY, float gyroZ){
 
 // PID
 
-void ComputePID(){
-    unsigned long pidTimeNow = millis();
-
-    int pidDelT = (pidTimeNow - lastPIDTime);
-
-    if (pidDelT >= SampleTime){
-        lastPIDTime = millis();
-
-        double error = Setpoint - Input;
-        ITerm += (ki * error);
-
-        if (ITerm > outMax){
-            ITerm = outMax;
-        }
-        else if (ITerm < outMax){
-            ITerm = outMin;
-        }
-
-        double dErr = (error - lastErr);
-
-        Output = (kp * error) + ITerm;
-        
-        if (Output > outMax){
-            Output = outMax;
-        }
-        else if (Output < outMin){
-            Output = outMin;
-        }
-
-        lastErr = error;
-        lastPIDTime = pidTimeNow;
-    }
-}
-
-void TunePID(double Kp, double Ki, double Kd){
-    
-    double SampleTimeInSec = ((double)SampleTime)/1000;
-    kp = Kp;
-    ki = Ki * SampleTimeInSec;
-    kd = Kd/SampleTime;
-
-}
-
 void PID_SampleTime(int NewSampleTime){
     if (NewSampleTime > 0){
         double ratio = (double)NewSampleTime/(double)SampleTime;
 
-        ki *= ratio;
-        kd /= ratio;
+        p_ki *= ratio;
         SampleTime = (unsigned long)NewSampleTime;
     }
     
@@ -100,6 +48,51 @@ void SetOutputLimits (double Min, double Max){
     if (Output > outMax) Output = outMax;
     else if (Output < outMin) Output = outMin;
 
-    if (ITerm > outMax) ITerm = outMax;
-    else if (ITerm <outMin) ITerm = outMin;
+    if (p_ITerm > outMax) p_ITerm = outMax;
+    else if (p_ITerm <outMin) p_ITerm = outMin;
+}
+
+// general PID
+
+void zeroIntegrator(){
+    p_ITerm = 0;
+    y_ITerm = 0;
+    r_ITerm = 0;
+}
+
+
+bool firsttry = true;
+void pitchPID(){
+    unsigned long pidTimeNow = millis();
+    pidDelT = (pidTimeNow - lastPIDTime);
+
+    SetOutputLimits(-45, 45);
+    
+    if (pidDelT >= SampleTime){
+        // lastPIDTime = millis();
+
+        angleError = 0 - oriZ;
+        Setpoint = 2 * angleError;
+        
+        accPitchError = Setpoint - gz_deg;
+        p_ITerm += (p_ki * accPitchError * (pidDelT/1000));
+
+        if (p_ITerm > outMax){
+            p_ITerm = outMax;
+        }
+        else if (p_ITerm < outMin){
+            p_ITerm = outMin;
+        }
+
+        Output = (p_kp * accPitchError) + p_ITerm;
+        
+        if (Output > outMax){
+            Output = outMax;
+        }
+        else if (Output < outMin){
+            Output = outMin;
+        }
+
+        lastPIDTime = pidTimeNow;
+    }    
 }

@@ -111,20 +111,33 @@ void dataUpdate(){
   prevTime = currTime;
 }
 
-
+uint32_t servMillis;
 void loop() 
 {
+  
   dataUpdate(); // creates and updates the data variables
   setESCThrottle(ESC_Throttle);
 
 
-  sendGCSData(); // print data to serial monitor
+  // sendGCSData(); // print data to serial monitor
   // sendData();
+  
+  Serial.print ("ITerm");
+  Serial.println(p_ITerm);
+  Serial.print ("kI");
+  Serial.println(p_ki);
+  // Serial.println(oriX);
+
+  if (millis() - servMillis >= 20 && state != INIT){
+    servMillis = millis();
+
+    ServoXPlus.write((centerXP + Output));
+  }
   
   //state machine
   if (state == ABORT){ // something has gone wrong :(
     led_abort(); 
-    centerVanes();
+    // centerVanes();
     killThrottle();
 
     dumpData();
@@ -135,27 +148,30 @@ void loop()
     initialize(initMS);
     debiasBaro();
     debiasGyro();
-    
+    zeroOri();
     pyro_low(pyro1, pyro2);
     servoStartup();
+    zeroIntegrator();
   }
   else if (state == IDLE){ // waiting for launch 
     led_pad_idle(); 
     waitForLiftoff(liftoffSignal);
     servoStartup();
-    // zeroOri();
-    SlowDataLog(state);
-    abortHover(oriX, oriY);
+    pitchPID();
+    // zeroIntegrator();
+    dataLog(state);
+    abortHover(oriY, oriZ);
+    
   } 
   else if (state == TAKEOFF){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee
     led_pow_flight();
     dataLog(state);
     hoveringAltReached(lidarAlt);
-    abortHover(oriX, oriY);
+    abortHover(oriY, oriZ);
   }
   else if (state == HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
     led_coast();
-    abortHover(oriX, oriY);
+    abortHover(oriY, oriZ);
     dataLog(state);
     hoverComplete(flightTime);
   }
