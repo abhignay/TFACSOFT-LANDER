@@ -133,3 +133,23 @@ float covarianceay;
 float covarianceaz;
 float covariancealt;
 float covariancevel;
+
+//pid
+uint32_t lastPIDTime;
+double Input, Output, Setpoint;
+double p_ITerm, y_ITerm, r_ITerm;
+double errSum, lastErr;
+uint32_t SampleTime = 5; //20ms
+double outMin, outMax;
+
+// pid gains
+float p_Kp_outer = 2.0;
+float y_Kp_outer = 2.0;
+float r_Kp_outer = 1.4;
+
+float p_kp = 0.20, y_kp, r_kp;
+float p_ki = 0.25, y_ki, r_ki;
+
+float angleError;
+float accPitchError;
+uint32_t pidDelT;
