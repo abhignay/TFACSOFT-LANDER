@@ -40,7 +40,7 @@ void PID_SampleTime(int NewSampleTime){
     
 }
 
-void SetOutputLimits (double Min, double Max){
+void SetOutputLimits (double Min, double Max, float I_Term, float Output){
     if (Min > Max) return;
     outMin = Min;
     outMax = Max;
@@ -48,34 +48,35 @@ void SetOutputLimits (double Min, double Max){
     if (Output > outMax) Output = outMax;
     else if (Output < outMin) Output = outMin;
 
-    if (p_ITerm > outMax) p_ITerm = outMax;
-    else if (p_ITerm <outMin) p_ITerm = outMin;
+    if (I_Term > outMax) I_Term = outMax;
+    else if (I_Term <outMin) I_Term = outMin;
 }
 
 // general PID
 
-void zeroIntegrator(){
-    p_ITerm = 0;
-    y_ITerm = 0;
-    r_ITerm = 0;
-}
+// void zeroIntegrator(){
+//     p_ITerm = 0;
+//     y_ITerm = 0;
+//     r_ITerm = 0;
+// }
 
-
-bool firsttry = true;
 void pitchPID(){
     unsigned long pidTimeNow = millis();
     pidDelT = (pidTimeNow - lastPIDTime);
 
-    SetOutputLimits(-45, 45);
+    SetOutputLimits(-45, 45, p_ITerm, pitchOutput);
+    SetOutputLimits(-45, 45, y_ITerm, yawOutput);
+    SetOutputLimits(-45, 45, r_ITerm, rollOutput);
     
     if (pidDelT >= SampleTime){
         // lastPIDTime = millis();
-
-        angleError = 0 - oriZ;
-        Setpoint = 2 * angleError;
         
-        accPitchError = Setpoint - gz_deg;
-        p_ITerm += (p_ki * accPitchError * (pidDelT/1000));
+        /*-------------------------------------------------------------------Pitch Controller-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+        pitchErr = 0 - oriZ;
+        p_setpoint = 2 * pitchErr;
+        
+        p_rateErr = p_setpoint - gz_deg;
+        p_ITerm += (p_ki * p_rateErr * (pidDelT/1000.0f));
 
         if (p_ITerm > outMax){
             p_ITerm = outMax;
@@ -84,13 +85,59 @@ void pitchPID(){
             p_ITerm = outMin;
         }
 
-        Output = (p_kp * accPitchError) + p_ITerm;
+        pitchOutput = (p_kp * p_rateErr) + p_ITerm;
         
-        if (Output > outMax){
-            Output = outMax;
+        if (pitchOutput > outMax){
+            pitchOutput = outMax;
         }
-        else if (Output < outMin){
-            Output = outMin;
+        else if (pitchOutput < outMin){
+            pitchOutput = outMin;
+        }
+
+        /*---------------------------------------------------------------------Yaw Controller-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+        yawErr = 0 - oriY;
+        y_setpoint = 2 * yawErr;
+        
+        y_rateErr = y_setpoint - gy_deg;
+        y_ITerm += (y_ki * y_rateErr * (pidDelT/1000.0f));
+
+        if (y_ITerm > outMax){
+            y_ITerm = outMax;
+        }
+        else if (y_ITerm < outMin){
+            y_ITerm = outMin;
+        }
+
+        yawOutput = (y_kp * y_rateErr) + y_ITerm;
+        
+        if (yawOutput > outMax){
+            yawOutput = outMax;
+        }
+        else if (yawOutput < outMin){
+            yawOutput = outMin;
+        }
+
+        /*---------------------------------------------------------------------Roll Controller-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+        rollErr = 0 - oriX;
+        r_setpoint = 2 * rollErr;
+        
+        r_rateErr = r_setpoint - gx_deg;
+        r_ITerm += (r_ki * r_rateErr * (pidDelT/1000.0f));
+
+        if (r_ITerm > outMax){
+            r_ITerm = outMax;
+        }
+        else if (r_ITerm < outMin){
+            r_ITerm = outMin;
+        }
+
+        rollOutput = (r_kp * r_rateErr) + r_ITerm;
+        
+        if (rollOutput > outMax){
+            rollOutput = outMax;
+        }
+        else if (rollOutput < outMin){
+            rollOutput = outMin;
         }
 
         lastPIDTime = pidTimeNow;

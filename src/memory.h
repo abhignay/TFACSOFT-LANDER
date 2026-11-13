@@ -113,11 +113,29 @@ struct flashDataType{
   int py2_fire;
 
   // pid
-  float pido_kp;
-  float pidi_kp;
-  float pidi_ki;
-  float angError;
-  float pidOutput;
+
+  // pitch
+  float pitch_outerKP;
+  float pitch_innerKP;
+  float pitch_ITerm;
+  float pitch_rateError;
+  float pitch_Output;
+
+  // yaw
+  float yaw_outerKP;
+  float yaw_innerKP;
+  float yaw_ITerm;
+  float yaw_rateError;
+  float yaw_Output;
+
+  // roll
+  float roll_outerKP;
+  float roll_innerKP;
+  float roll_ITerm;
+  float roll_rateError;
+  float roll_Output;
+
+  // pid gen
   float pidSampleTime;
 
 } flashData;
@@ -222,12 +240,29 @@ void writeHeader() {
   file.print(F(",Py1_Fire"));
   file.print(F(",Py2_Fire"));
 
-  file.print(F(",Outer_Kp"));
-  file.print(F(",Inner_Kp"));
-  file.print(F(",Inner_Ki"));
-  file.print(F(",Error"));
-  file.print(F(",PID_OUT"));
-  file.print(F(",PID-Sample_Time"));
+  // pitch PID
+  file.print(F(",Pitch_KP_Outer"));
+  file.print(F(",Pitch_KP_Inner"));
+  file.print(F(",Pitch_ITerm"));
+  file.print(F(",Pitch_Rate_Error"));
+  file.print(F(",Pitch_Output"));
+
+  // yaw PID
+  file.print(F(",Yaw_KP_Outer"));
+  file.print(F(",Yaw_KP_Inner"));
+  file.print(F(",Yaw_ITerm"));
+  file.print(F(",Yaw_Rate_Error"));
+  file.print(F(",Yaw_Output"));
+
+  // roll PID
+  file.print(F(",Roll_KP_Outer"));
+  file.print(F(",Roll_KP_Inner"));
+  file.print(F(",Roll_ITerm"));
+  file.print(F(",Roll_Rate_Error"));
+  file.print(F(",Roll_Output"));
+
+  // PID general
+  file.print(F(",PID_Sample_Time"));
 
   file.println();
   file.flush();
@@ -246,13 +281,16 @@ void dumpData(){
       if ( flashData.dataNumber != 0xFFFFFFFF ) {
         // file.print(flashData.dataNumber);
         // file.print( "," );
+        
+        // times
         file.print( flashData.onTime );
         file.print( "," );
         file.print( flashData.fltTime );
         file.print( "," );
         file.print( flashData.state );
         file.print( "," );
-
+        
+        // accel
         file.print( flashData.accx );
         file.print( "," );
         file.print( flashData.accy );
@@ -263,14 +301,16 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.gaxkal );
         file.print( "," );
-
+        
+        // gyro
         file.print( flashData.gx );
         file.print( "," );
         file.print( flashData.gy );
         file.print( "," );
         file.print( flashData.gz );        
         file.print( "," );
-
+        
+        // ori
         file.print( flashData.orix );
         file.print( "," );
         file.print( flashData.oriy );
@@ -278,6 +318,7 @@ void dumpData(){
         file.print( flashData.oriz );        
         file.print( "," );
         
+        // filtered data
         file.print( flashData.lidaarALT );        
         file.print( "," );
         file.print( flashData.kalalt );
@@ -296,7 +337,8 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.kalvelz );
         file.print( "," );
-
+        
+        // integrated velocities
         file.print( flashData.intvelx );
         file.print( "," );
         file.print( flashData.intvelxf );
@@ -305,7 +347,8 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.intvelz );
         file.print( "," );
-
+        
+        //gnss data
         file.print( flashData.lat, 7 );
         file.print( "," );
         file.print( flashData.lon, 7) ;
@@ -340,7 +383,8 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.gnssTypeFix );
         file.print( "," );
-
+        
+        //kalman covariances
         file.print( flashData.covalt );
         file.print( "," );
         file.print( flashData.covax );
@@ -351,19 +395,22 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.covvel );
         file.print( "," );
-
+        
+        // baro
         file.print( flashData.rawalt );
         file.print( "," );
         file.print( flashData.pres );
         file.print( "," );
-
+        
+        //temp
         file.print( flashData.imutemp );
         file.print( "," );
         file.print( flashData.barotemp );
         file.print( "," );
         file.print( flashData.avgtemp );
         file.print( "," );
-
+        
+        // mag
         file.print( flashData.magx );
         file.print( "," );
         file.print( flashData.magy );
@@ -371,21 +418,49 @@ void dumpData(){
         file.print( flashData.magz );
         file.print( "," );
         
+        // pyro
         file.print( flashData.py1_fire );
         file.print( "," );
         file.print( flashData.py2_fire );
+        file.print( "," );
         
+        // pitch PID
+        file.print( flashData.pitch_outerKP );
         file.print( "," );
-        file.print( flashData.pido_kp );
+        file.print( flashData.pitch_innerKP );
         file.print( "," );
-        file.print( flashData.pidi_kp );
+        file.print( flashData.pitch_ITerm );
         file.print( "," );
-        file.print( flashData.pidi_ki );
+        file.print( flashData.pitch_rateError );
         file.print( "," );
-        file.print( flashData.angError );
+        file.print( flashData.pitch_Output );
         file.print( "," );
-        file.print( flashData.pidOutput );
+        
+        // yaw PID
+        file.print( flashData.yaw_outerKP );
         file.print( "," );
+        file.print( flashData.yaw_innerKP );
+        file.print( "," );
+        file.print( flashData.yaw_ITerm );
+        file.print( "," );
+        file.print( flashData.yaw_rateError );
+        file.print( "," );
+        file.print( flashData.yaw_Output );
+        file.print( "," );
+        
+        // roll PID
+        file.print( flashData.roll_outerKP );
+        file.print( "," );
+        file.print( flashData.roll_innerKP );
+        file.print( "," );
+        file.print( flashData.roll_ITerm );
+        file.print( "," );
+        file.print( flashData.roll_rateError );
+        file.print( "," );
+        file.print( flashData.roll_Output );
+        file.print( "," );
+
+        // general PID
         file.println( flashData.pidSampleTime );
 
         
@@ -428,6 +503,7 @@ void updateFlashData(int state){
   flashData.gy = gy_deg;
   flashData.gz = gz_deg;
 
+  // ori
   flashData.orix = oriX;
   flashData.oriy = oriY;
   flashData.oriz = oriZ;
@@ -469,7 +545,6 @@ void updateFlashData(int state){
   flashData.PDOP = pDOP;
   flashData.gnssTypeFix = gnssFix;
 
-
   //kalman covariances
   flashData.covalt = covariancealt;
   flashData.covax = covarianceax;
@@ -496,11 +571,29 @@ void updateFlashData(int state){
   flashData.py2_fire = py2_state;
 
   //pid
-  flashData.pido_kp = p_Kp_outer;
-  flashData.pidi_kp = p_kp;
-  flashData.pidi_ki = p_ITerm;
-  flashData.angError = accPitchError;
-  flashData.pidOutput = Output;
+  
+  // pitch
+  flashData.pitch_outerKP = p_Kp_outer;
+  flashData.pitch_innerKP = p_kp;
+  flashData.pitch_ITerm = p_ITerm;
+  flashData.pitch_rateError = p_rateErr;
+  flashData.pitch_Output = pitchOutput;
+
+  // yaw
+  flashData.yaw_outerKP = y_Kp_outer;
+  flashData.yaw_innerKP = y_kp;
+  flashData.yaw_ITerm = y_ITerm;
+  flashData.yaw_rateError = y_rateErr;
+  flashData.yaw_Output = yawOutput;
+
+  //yaw
+  flashData.roll_outerKP = r_Kp_outer;
+  flashData.roll_innerKP = r_kp;
+  flashData.roll_ITerm = r_ITerm;
+  flashData.roll_rateError = r_rateErr;
+  flashData.roll_Output = rollOutput;
+
+  // pid gen
   flashData.pidSampleTime = pidDelT;
 
 
