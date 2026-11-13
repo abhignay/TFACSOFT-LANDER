@@ -122,16 +122,22 @@ void loop()
   // sendGCSData(); // print data to serial monitor
   // sendData();
   
-  Serial.print ("ITerm");
+  Serial.print ("ITerm: ");
   Serial.println(p_ITerm);
-  Serial.print ("kI");
+  Serial.print ("ki: ");
   Serial.println(p_ki);
+  Serial.print ("rate Err: ");
+  Serial.println(p_rateErr);
+  Serial.print ("del T: ");
+  Serial.println(pidDelT);
+  Serial.print ("gz deg: ");
+  Serial.println(gz_deg);
   // Serial.println(oriX);
 
   if (millis() - servMillis >= 20 && state != INIT){
     servMillis = millis();
 
-    ServoXPlus.write((centerXP + Output));
+    writeServoAngles();
   }
   
   //state machine
@@ -151,7 +157,7 @@ void loop()
     zeroOri();
     pyro_low(pyro1, pyro2);
     servoStartup();
-    zeroIntegrator();
+    // zeroIntegrator();
   }
   else if (state == IDLE){ // waiting for launch 
     led_pad_idle(); 
