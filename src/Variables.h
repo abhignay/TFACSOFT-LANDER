@@ -124,6 +124,12 @@ int XMserv_Pos = 0;
 int YPserv_Pos = 0;
 int YMserv_Pos = 0;
 
+// vane command
+float v1_command;
+float v2_command;
+float v3_command;
+float v4_command;
+
 // esc stuff
 int ESC_Throttle = 0;
 
@@ -136,9 +142,9 @@ float covariancevel;
 
 //pid
 uint32_t lastPIDTime;
-double Input, Output, Setpoint;
-double p_ITerm, y_ITerm, r_ITerm;
-double errSum, lastErr;
+float p_setpoint = 0, y_setpoint = 0, r_setpoint = 0;
+float pitchOutput, yawOutput, rollOutput;
+float p_ITerm, y_ITerm, r_ITerm;
 uint32_t SampleTime = 5; //20ms
 double outMin, outMax;
 
@@ -147,9 +153,9 @@ float p_Kp_outer = 2.0;
 float y_Kp_outer = 2.0;
 float r_Kp_outer = 1.4;
 
-float p_kp = 0.20, y_kp, r_kp;
-float p_ki = 0.25, y_ki, r_ki;
+float p_kp = 0.22, y_kp = 0.22, r_kp = 0.035; // 0.035
+float p_ki = 0.25, y_ki = 0.25, r_ki = 0.041; // 0.041
 
-float angleError;
-float accPitchError;
+float pitchErr, yawErr, rollErr;
+float p_rateErr, y_rateErr, r_rateErr;
 uint32_t pidDelT;

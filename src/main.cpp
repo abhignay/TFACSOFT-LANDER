@@ -157,7 +157,7 @@ void loop()
     zeroOri();
     pyro_low(pyro1, pyro2);
     servoStartup();
-    // zeroIntegrator();
+    zeroIntegrator();
   }
   else if (state == IDLE){ // waiting for launch 
     led_pad_idle(); 
