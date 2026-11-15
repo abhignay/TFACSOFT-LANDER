@@ -145,6 +145,7 @@ void loop()
     led_abort(); 
     // centerVanes();
     killThrottle();
+    zeroIntegrator();
 
     dumpData();
     party_switch();

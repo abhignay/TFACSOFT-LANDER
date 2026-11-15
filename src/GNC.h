@@ -54,11 +54,11 @@ void SetOutputLimits (double Min, double Max, float I_Term, float Output){
 
 // general PID
 
-// void zeroIntegrator(){
-//     p_ITerm = 0;
-//     y_ITerm = 0;
-//     r_ITerm = 0;
-// }
+void zeroIntegrator(){
+    p_ITerm = 0;
+    y_ITerm = 0;
+    r_ITerm = 0;
+}
 
 void pitchPID(){
     unsigned long pidTimeNow = millis();
