@@ -111,16 +111,19 @@ void readServoAngle(){
 /*------------------------------------------------------------------------------------------ESC FUNCTIONS---------------------------------------------------------------------------------------------------------*/
 
 
-
+uint32_t throttleWriteTimer;
 // esc throttle setting
 void setESCThrottle(int throttle){
-    if (state != INIT && throttle <= 10){ // as long as we are not in the initialize state we can change the throttle of the motors
+    if (millis() - throttleWriteTimer > 20){
+        throttleWriteTimer = millis();
+        if (state != INIT && throttle <= 10){ // as long as we are not in the initialize state we can change the throttle of the motors
 
-        pulse = map(throttle, 0, 100, 0, 180);
+            pulse = map(throttle, 0, 100, 0, 180);
 
-        UpperESC.write(pulse);
-        LowerESC.write(pulse);
+            UpperESC.write(pulse);
+            LowerESC.write(pulse);
 
+        }
     }
 
     // safety motor cutoff
@@ -136,7 +139,7 @@ void setESCThrottle(int throttle){
 
 
 // function for writing throttle to esc from serial
-void writeThrottle(){
+void UserwriteThrottle(){
     if (Serial.available()) {
         String input = Serial.readStringUntil('\n'); // Read user input
         input.trim(); // Remove newline and spaces
