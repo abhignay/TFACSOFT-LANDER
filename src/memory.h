@@ -138,6 +138,15 @@ struct flashDataType{
   // pid gen
   float pidSampleTime;
 
+  // esc
+  float MotorThrottle;
+
+  //servo
+  float Pos_ServXP;
+  float Pos_ServXM;
+  float Pos_ServYP;
+  float Pos_ServYM;
+
 } flashData;
 
 /*SD Functions*/
@@ -263,6 +272,15 @@ void writeHeader() {
 
   // PID general
   file.print(F(",PID_Sample_Time"));
+
+  // esc
+  file.print(F(",ESC_Throttle_%"));
+
+  // servo
+  file.print(F(",Pos_ServoX+"));
+  file.print(F(",Pos_ServoX-"));
+  file.print(F(",Pos_ServoY+"));
+  file.print(F(",Pos_ServoY-"));
 
   file.println();
   file.flush();
@@ -461,7 +479,21 @@ void dumpData(){
         file.print( "," );
 
         // general PID
-        file.println( flashData.pidSampleTime );
+        file.print( flashData.pidSampleTime );
+        file.print( "," );
+
+        // esc
+        file.print( flashData.MotorThrottle );
+        file.print( "," );
+
+        // servo
+        file.print( flashData.Pos_ServXP );
+        file.print( "," );
+        file.print( flashData.Pos_ServXM );
+        file.print( "," );
+        file.print( flashData.Pos_ServYP );
+        file.print( "," );
+        file.println( flashData.Pos_ServYM );
 
         
       }
@@ -596,7 +628,14 @@ void updateFlashData(int state){
   // pid gen
   flashData.pidSampleTime = pidDelT;
 
+  // esc
+  flashData.MotorThrottle = ESC_Throttle;
 
+  // servo
+  flashData.Pos_ServXP = XPserv_Pos;
+  flashData.Pos_ServXM = XMserv_Pos;
+  flashData.Pos_ServYP = YPserv_Pos;
+  flashData.Pos_ServYM = YMserv_Pos;
 }
 
 void SlowDataLog(int State){
