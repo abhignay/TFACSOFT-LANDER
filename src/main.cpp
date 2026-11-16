@@ -79,6 +79,7 @@ void dataUpdate(){
 
   // read servo angle
   readServoAngle();
+  readESCPulse();
 
   // timing
   initMS = millis();  
@@ -122,17 +123,6 @@ void loop()
   sendGCSData(); // print data to serial monitor
   sendData();
   
-  // Serial.print ("ITerm: ");
-  // Serial.println(p_ITerm);
-  // Serial.print ("ki: ");
-  // Serial.println(p_ki);
-  // Serial.print ("rate Err: ");
-  // Serial.println(p_rateErr);
-  // Serial.print ("del T: ");
-  // Serial.println(pidDelT);
-  // Serial.print ("gz deg: ");
-  // Serial.println(gz_deg);
-  // Serial.println(oriX);
 
   if (millis() - servMillis >= 20 && state != INIT){
     servMillis = millis();

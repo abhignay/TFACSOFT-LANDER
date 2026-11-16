@@ -132,6 +132,8 @@ float v4_command;
 
 // esc stuff
 int ESC_Throttle = 0;
+int U_ESCPulse;
+int L_ESCPulse;
 
 // covariance variables for testing
 float covarianceax;

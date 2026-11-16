@@ -140,6 +140,8 @@ struct flashDataType{
 
   // esc
   float MotorThrottle;
+  int UpperESCPulse;
+  int LowerESCPulse;
 
   //servo
   float Pos_ServXP;
@@ -275,6 +277,8 @@ void writeHeader() {
 
   // esc
   file.print(F(",ESC_Throttle_%"));
+  file.print(F(",Upper_ESC_Pulse"));
+  file.print(F(",Lower_ESC_Pulse"));
 
   // servo
   file.print(F(",Pos_ServoX+"));
@@ -485,6 +489,10 @@ void dumpData(){
         // esc
         file.print( flashData.MotorThrottle );
         file.print( "," );
+        file.print( flashData.UpperESCPulse );
+        file.print( "," );
+        file.print( flashData.LowerESCPulse );
+        file.print( "," );
 
         // servo
         file.print( flashData.Pos_ServXP );
@@ -630,6 +638,8 @@ void updateFlashData(int state){
 
   // esc
   flashData.MotorThrottle = ESC_Throttle;
+  flashData.UpperESCPulse = U_ESCPulse;
+  flashData.LowerESCPulse = L_ESCPulse;
 
   // servo
   flashData.Pos_ServXP = XPserv_Pos;

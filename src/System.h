@@ -152,6 +152,11 @@ void writeThrottle(){
     }
 }
 
+void readESCPulse(){
+    U_ESCPulse = UpperESC.read();
+    L_ESCPulse = LowerESC.read();
+}
+
 void ESCFlight(){
     ESC_Throttle = 10; // throttle in flight
 }
