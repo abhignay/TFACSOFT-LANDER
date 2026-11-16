@@ -119,19 +119,19 @@ void loop()
   setESCThrottle(ESC_Throttle);
 
 
-  // sendGCSData(); // print data to serial monitor
-  // sendData();
+  sendGCSData(); // print data to serial monitor
+  sendData();
   
-  Serial.print ("ITerm: ");
-  Serial.println(p_ITerm);
-  Serial.print ("ki: ");
-  Serial.println(p_ki);
-  Serial.print ("rate Err: ");
-  Serial.println(p_rateErr);
-  Serial.print ("del T: ");
-  Serial.println(pidDelT);
-  Serial.print ("gz deg: ");
-  Serial.println(gz_deg);
+  // Serial.print ("ITerm: ");
+  // Serial.println(p_ITerm);
+  // Serial.print ("ki: ");
+  // Serial.println(p_ki);
+  // Serial.print ("rate Err: ");
+  // Serial.println(p_rateErr);
+  // Serial.print ("del T: ");
+  // Serial.println(pidDelT);
+  // Serial.print ("gz deg: ");
+  // Serial.println(gz_deg);
   // Serial.println(oriX);
 
   if (millis() - servMillis >= 20 && state != INIT){
@@ -164,9 +164,10 @@ void loop()
     led_pad_idle(); 
     waitForLiftoff(liftoffSignal);
     servoStartup();
-    pitchPID();
-    // zeroIntegrator();
-    dataLog(state);
+    zeroOri();
+    // PID();
+    zeroIntegrator();
+    SlowDataLog(state);
     abortHover(oriY, oriZ);
     
   } 
@@ -174,16 +175,19 @@ void loop()
     led_pow_flight();
     dataLog(state);
     hoveringAltReached(lidarAlt);
+    PID();
     abortHover(oriY, oriZ);
   }
   else if (state == HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
     led_coast();
     abortHover(oriY, oriZ);
+    PID();
     dataLog(state);
     hoverComplete(flightTime);
   }
   else if (state == DESCENT){ // we have reached apogee deploy drogue parachute
     led_descent();
+    PID();
     dataLog(state); 
     landed_check(lidarAlt);
   }

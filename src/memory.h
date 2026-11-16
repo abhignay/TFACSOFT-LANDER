@@ -639,7 +639,7 @@ void updateFlashData(int state){
 }
 
 void SlowDataLog(int State){
-  if (millis() - slowmillis >= 2000){
+  if (millis() - slowmillis >= 450){
     slowmillis = millis();
 
     updateFlashData(State);

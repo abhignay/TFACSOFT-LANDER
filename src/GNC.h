@@ -60,7 +60,7 @@ void zeroIntegrator(){
     r_ITerm = 0;
 }
 
-void pitchPID(){
+void PID(){
     unsigned long pidTimeNow = millis();
     pidDelT = (pidTimeNow - lastPIDTime);
 
