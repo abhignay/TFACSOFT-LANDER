@@ -151,3 +151,11 @@ void writeThrottle(){
         }
     }
 }
+
+void ESCFlight(){
+    ESC_Throttle = 10; // throttle in flight
+}
+
+void ESCLand(){
+    ESC_Throttle = 0; // cutoff throttle when we want to land
+}
