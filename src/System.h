@@ -87,12 +87,12 @@ void servoStartup(){
 // give PID angles as mixer inputs and get individual servo angles
 void writeServoAngles(){
     // mixer
-    v1_command = -pitchOutput + rollOutput;
-    v2_command = -yawOutput + rollOutput;
-    v3_command = pitchOutput + rollOutput;
-    v4_command = yawOutput + rollOutput;
+    v1_command = -yawOutput + rollOutput;
+    v2_command = pitchOutput + rollOutput;
+    v3_command = yawOutput + rollOutput;
+    v4_command = -pitchOutput + rollOutput;
 
-    // write servo angles
+    // write servo angles 
     ServoXPlus.write(centerXP + v1_command);
     ServoXMinus.write(centerXN + v3_command);
 
