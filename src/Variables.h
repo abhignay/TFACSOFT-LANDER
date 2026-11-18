@@ -70,6 +70,8 @@ float gnssVelUnc;
 
 // lidar variables
 int16_t  lidarAlt;
+int16_t lidarFlux;
+int16_t lidarTemp;
 
 // timing
 float ontime; 

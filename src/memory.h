@@ -69,8 +69,12 @@ struct flashDataType{
   float oriy;
   float oriz;
 
+  // lidar
+  int16_t lidaarALT;
+  int16_t lidaarQuality;
+  int16_t lidaarTemp;
+
   // filtered data
-  float lidaarALT;
   float kalalt;
 
   float kalax;
@@ -189,9 +193,12 @@ void writeHeader() {
   file.print(F(",Ori_Y_degree"));
   file.print(F(",Ori_Z_degree"));
 
+  // lidar
+  file.print(F(",LiDAR_Alt_cm"));
+  file.print(F(",LiDAR_Data_Quality"));
+  file.print(F(",LiDAR_Temp_Celcius"));
 
   // filtered data
-  file.print(F(",LiDAR_Alt_m"));
   file.print(F(",Kal_Alt_m"));
 
   file.print(F(",Kal_Acc_x_mss"));
@@ -340,9 +347,15 @@ void dumpData(){
         file.print( flashData.oriz );        
         file.print( "," );
         
-        // filtered data
+        // lidar
         file.print( flashData.lidaarALT );        
         file.print( "," );
+        file.print( flashData.lidaarQuality );        
+        file.print( "," );
+        file.print( flashData.lidaarTemp );        
+        file.print( "," );
+
+        // filtered data
         file.print( flashData.kalalt );
         file.print( "," );
 
@@ -548,8 +561,12 @@ void updateFlashData(int state){
   flashData.oriy = oriY;
   flashData.oriz = oriZ;
 
-  // filtered data
+  // lidar
   flashData.lidaarALT = lidarAlt;
+  flashData.lidaarQuality = lidarFlux;
+  flashData.lidaarTemp = lidarTemp;
+
+  // filtered data
   flashData.kalalt = kalmanalt;
 
   flashData.kalax = kalmanax;
