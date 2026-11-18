@@ -212,10 +212,22 @@ void getMagData(){
 int16_t  tfAddr = TFL_DEF_ADR;
 bool lidarBiased = false;
 int lidarOffset;
+int16_t realLidarAlt;
+uint32_t lidarSamplingTime;
 
 void getLiDarData(){
-  lidar.getData(lidarAlt, tfAddr);
-  lidarAlt -= lidarOffset;
+  if (millis() - lidarSamplingTime >= 5){
+    lidarSamplingTime = millis();
+
+    lidar.getData(realLidarAlt, lidarFlux, lidarTemp, tfAddr);
+
+    if (lidarFlux != -1){
+      lidarAlt = realLidarAlt;
+      lidarAlt -= lidarOffset;
+
+      lidarTemp = int16_t(lidarTemp/100);
+    }
+  }
 }
 
 void debiasLiDar(){
