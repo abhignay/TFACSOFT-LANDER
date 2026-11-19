@@ -9,63 +9,51 @@ unsigned long lastPeriodStart; // just defining the variables for the buzzer to 
 const int onDuration = 500;
 const int periodDuration = 1000;
 
-
-// led blinking sequences
-void led_init(){
+// start led and buzzer
+void beginStateIndication(){
+    pinMode(buzzer, OUTPUT);
+    led.setBrightness(250);
     led.begin();
     led.show();
-    led.setBrightness(100);
-    pinMode(buzzer, OUTPUT);
-    
-    int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
-    led.setPixelColor( 0, blink * 161, blink * 216, blink * 139); // white
-    led.show();
 
-    // if (millis()- lastPeriodStart >= periodDuration){
-    //     lastPeriodStart = millis();
-    //     tone(buzzer, 1567, onDuration); // play 2451 Hz tone in background for 'onDuration'
-    // }
 }
 
-void led_pad_idle()
-{
-    led.begin();
+// led blinking sequences
+void led_init(){  
+    int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
+    led.setPixelColor( 0, blink * 255, blink * 70, blink * 12); // white
     led.show();
-    led.setBrightness(100);
-    pinMode(buzzer, OUTPUT);
-    
+
+    if (millis()- lastPeriodStart >= periodDuration){
+        lastPeriodStart = millis();
+        tone(buzzer, 1567, onDuration); // play 2451 Hz tone in background for 'onDuration'
+    }
+}
+
+void led_idle()
+{
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
     led.setPixelColor( 0, blink * 0, blink * 255, blink * 0); // green
     led.show();
   
-    // if (millis()- lastPeriodStart >= periodDuration){
-    //     lastPeriodStart = millis();
-    //     tone(buzzer, 2451, onDuration); // play 2451 Hz tone in background for 'onDuration'
-    // }
+    if (millis()- lastPeriodStart >= periodDuration){
+        lastPeriodStart = millis();
+        tone(buzzer, 2451, onDuration); // play 2451 Hz tone in background for 'onDuration'
+    }
 }
 
-void led_pow_flight(){
-    led.begin();
-    led.show();
-    led.setBrightness(100);
-    pinMode(buzzer, OUTPUT);
-
+void led_takeoff(){
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
     led.setPixelColor( 0, blink * 255, blink * 255, blink * 255); // white
     led.show();
     
-    // if (millis()- lastPeriodStart >= periodDuration){
-    //     lastPeriodStart = millis();
-    //     tone(buzzer, 1750, onDuration); // play 2451 Hz tone in background for 'onDuration'
-    // }
+    if (millis()- lastPeriodStart >= periodDuration){
+        lastPeriodStart = millis();
+        tone(buzzer, 1750, onDuration); // play 2451 Hz tone in background for 'onDuration'
+    }
 }
 
-void led_coast(){
-    led.begin();
-    led.show();
-    led.setBrightness(100);
-    pinMode(buzzer, OUTPUT);
-    
+void led_hover(){
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
     led.setPixelColor( 0, blink * 0, blink * 100, blink * 100); // cyan blue
     led.show();
@@ -77,11 +65,6 @@ void led_coast(){
 }
 
 void led_descent(){
-    led.begin();
-    led.show();
-    led.setBrightness(100);
-    pinMode(buzzer, OUTPUT);
-
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
     led.setPixelColor( 0, blink * 0, blink * 0, blink * 255); // blue
     led.show();
@@ -93,27 +76,17 @@ void led_descent(){
 }
 
 void led_abort(){
-    led.begin();
-    led.show();
-    led.setBrightness(250);
-    pinMode(buzzer, OUTPUT);
-
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
     led.setPixelColor( 0, blink * 255, blink * 0, blink * 0); // red
     led.show();
     
-    // if (millis()- lastPeriodStart >= periodDuration){
-    //     lastPeriodStart = millis();
-    //     tone(buzzer, 1234, onDuration); // play 2451 Hz tone in background for 'onDuration'
-    // }
+    if (millis()- lastPeriodStart >= periodDuration){
+        lastPeriodStart = millis();
+        tone(buzzer, 1234, onDuration); // play 2451 Hz tone in background for 'onDuration'
+    }
 }
 
 void led_under200m(){
-    led.begin();
-    led.show();
-    led.setBrightness(100);
-    pinMode(buzzer, OUTPUT);
-
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
     led.setPixelColor( 0, blink * 255, blink * 165, blink * 0); // orange
     led.show();
@@ -125,11 +98,6 @@ void led_under200m(){
 }
 
 void led_landed(){
-    led.begin();
-    led.show();
-    led.setBrightness(100);
-    pinMode(buzzer, OUTPUT);
-
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
     led.setPixelColor( 0, blink * 255, blink * 255, blink * 0); // yellow
     led.show();
@@ -141,11 +109,6 @@ void led_landed(){
 }
 
 void led_party(){
-    led.begin();
-    led.show();
-    led.setBrightness(100);
-    pinMode(buzzer, OUTPUT);
-
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
     led.setPixelColor( 0, blink * 252, blink * 15, blink * 192); // hot pink
     
