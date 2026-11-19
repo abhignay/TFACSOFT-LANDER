@@ -116,6 +116,9 @@ struct flashDataType{
   int py1_fire;
   int py2_fire;
 
+  // bat voltage
+  float batteryVoltage;
+
   // pid
 
   // pitch
@@ -257,6 +260,9 @@ void writeHeader() {
   //pyro
   file.print(F(",Py1_Fire"));
   file.print(F(",Py2_Fire"));
+
+  // bat
+  file.print(F(",Battery_Voltage_V"));
 
   // pitch PID
   file.print(F(",Pitch_KP_Outer"));
@@ -459,6 +465,10 @@ void dumpData(){
         file.print( flashData.py2_fire );
         file.print( "," );
         
+        // bat Volt
+        file.print( flashData.batteryVoltage );
+        file.print( "," );
+
         // pitch PID
         file.print( flashData.pitch_outerKP );
         file.print( "," );
@@ -627,6 +637,9 @@ void updateFlashData(int state){
   flashData.py1_fire = py1_state;
   flashData.py2_fire = py2_state;
 
+  // bat voltage
+  flashData.batteryVoltage = bVolt;
+
   //pid
   
   // pitch
@@ -676,7 +689,7 @@ void SlowDataLog(int State){
 }
 
 void dataLog(int State){
-  if (millis() - fastmillis >= 20){
+  if (millis() - fastmillis >= 15){
     fastmillis = millis();
 
     updateFlashData(State);
