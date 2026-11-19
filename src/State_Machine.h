@@ -86,7 +86,7 @@ void hoveringAltReached(float altitude){
 
 // HOVER state func
 void hoverComplete(float fltTime){
-  if (fltTime > 9){
+  if (fltTime > 13){
     state = DESCENT;
   }
 }
