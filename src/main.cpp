@@ -33,6 +33,9 @@ void setup()
   pinMode (pyro1, OUTPUT);
   pinMode (pyro2, OUTPUT);
 
+  // starting led and buzzer
+  beginStateIndication();
+
   // starting memory devices
   SD.begin(sd_cs);
   SerialFlash.begin(flash_cs);
@@ -119,14 +122,12 @@ void loop()
   dataUpdate(); // creates and updates the data variables
   setESCThrottle(ESC_Throttle);
 
-
   sendGCSData(); // print data to serial monitor
   sendData();
   
 
   if (millis() - servMillis >= 20 && state != INIT){
     servMillis = millis();
-
     writeServoAngles();
   }
   
@@ -143,26 +144,30 @@ void loop()
   if (state == INIT){ // initialize TFAC
     led_init();
     initialize(initMS);
+
     debiasBaro();
     debiasGyro();
     zeroOri();
+
     pyro_low(pyro1, pyro2);
     servoStartup();
     zeroIntegrator();
   }
   else if (state == IDLE){ // waiting for launch 
-    led_pad_idle(); 
+    led_idle(); 
     waitForLiftoff(liftoffSignal);
+
     servoStartup();
     zeroOri();
     // PID();
     zeroIntegrator();
+
     SlowDataLog(state);
     abortHover(oriY, oriZ);
     
   } 
   else if (state == TAKEOFF){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee
-    led_pow_flight();
+    led_takeoff();
     dataLog(state);
     ESCFlight(flightTime);
     hoveringAltReached(lidarAlt);
@@ -170,7 +175,7 @@ void loop()
     abortHover(oriY, oriZ);
   }
   else if (state == HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
-    led_coast();
+    led_hover();
     abortHover(oriY, oriZ);
     ESCFlight(flightTime);
     PID();
