@@ -131,7 +131,8 @@ void PID(){
             r_ITerm = outMin;
         }
 
-        rollOutput = (r_kp * r_rateErr) + r_ITerm;
+        // rollOutput = (r_kp * r_rateErr) + r_ITerm;
+        rollOutput = 0;
         
         if (rollOutput > outMax){
             rollOutput = outMax;

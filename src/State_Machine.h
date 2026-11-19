@@ -79,14 +79,14 @@ void waitForLiftoff(int liftoffSig){
 
 // TAKEOFF state func
 void hoveringAltReached(float altitude){
-  if (altitude >= 100){
+  if (altitude >= 50){
     state = HOVER;
   }
 }
 
 // HOVER state func
 void hoverComplete(float fltTime){
-  if (fltTime > 12){
+  if (fltTime > 9){
     state = DESCENT;
   }
 }

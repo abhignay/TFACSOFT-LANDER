@@ -23,15 +23,15 @@ int pulse;
 int thrttle = 0;
 
 // others
-using namespace BLA;
+float thrustMultiplier = 17.0306/16.04419;
 
 /*------------------------------------------------------------------------------------------INITIALIZATION---------------------------------------------------------------------------------------------------------*/
 
 // setting servo "center" positions
 int centerXP = 95;
-int centerXN = 83;
-int centerYP = 100;
-int centerYN = 90;
+int centerXN = 81;
+int centerYP = 87;
+int centerYN = 86;
 
 // angle cycle for each servo
 int anglesXP[35] = {centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP};
@@ -103,9 +103,9 @@ void writeServoAngles(){
 
 void readServoAngle(){
     XPserv_Pos = ServoXPlus.read() - 95;
-    XMserv_Pos = ServoXMinus.read() - 83;
-    YPserv_Pos = ServoYPlus.read() - 100;
-    YMserv_Pos = ServoYMinus.read() - 90;
+    XMserv_Pos = ServoXMinus.read() - 81;
+    YPserv_Pos = ServoYPlus.read() - 87;
+    YMserv_Pos = ServoYMinus.read() - 86;
 }
 
 /*------------------------------------------------------------------------------------------ESC FUNCTIONS---------------------------------------------------------------------------------------------------------*/
@@ -116,7 +116,7 @@ uint32_t throttleWriteTimer;
 void setESCThrottle(int throttle){
     if (millis() - throttleWriteTimer > 20){
         throttleWriteTimer = millis();
-        if (state != INIT && throttle <= 10){ // as long as we are not in the initialize state we can change the throttle of the motors
+        if (state != INIT && throttle <= 73){ // as long as we are not in the initialize state we can change the throttle of the motors
 
             pulse = map(throttle, 0, 100, 0, 180);
 
@@ -160,8 +160,13 @@ void readESCPulse(){
     L_ESCPulse = LowerESC.read();
 }
 
-void ESCFlight(){
-    ESC_Throttle = 10; // throttle in flight
+void ESCFlight(float flightTimmy){
+    if (flightTimmy < 3.0f){
+        ESC_Throttle = 40; // throttle in flight
+    }
+    else {
+        ESC_Throttle = 69;
+    }
 }
 
 void ESCLand(){

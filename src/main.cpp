@@ -164,7 +164,7 @@ void loop()
   else if (state == TAKEOFF){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee
     led_pow_flight();
     dataLog(state);
-    ESCFlight();
+    ESCFlight(flightTime);
     hoveringAltReached(lidarAlt);
     PID();
     abortHover(oriY, oriZ);
@@ -172,7 +172,7 @@ void loop()
   else if (state == HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
     led_coast();
     abortHover(oriY, oriZ);
-    ESCFlight();
+    ESCFlight(flightTime);
     PID();
     dataLog(state);
     hoverComplete(flightTime);
