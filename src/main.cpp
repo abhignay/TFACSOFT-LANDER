@@ -171,20 +171,20 @@ void loop()
     dataLog(state);
     ESCFlight(flightTime);
     hoveringAltReached(lidarAlt);
-    PID();
+    controllers();
     abortHover(oriY, oriZ);
   }
   else if (state == HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
     led_hover();
     abortHover(oriY, oriZ);
     ESCFlight(flightTime);
-    PID();
+    controllers();
     dataLog(state);
     hoverComplete(flightTime);
   }
   else if (state == DESCENT){ // we have reached apogee deploy drogue parachute
     led_descent();
-    PID();
+    controllers();
     dataLog(state); 
     ESCLand();
     landed_check(lidarAlt);
