@@ -197,7 +197,7 @@ void writeHeader() {
   file.print(F(",Ori_Z_degree"));
 
   // lidar
-  file.print(F(",LiDAR_Alt_cm"));
+  file.print(F(",LiDAR_Alt_m"));
   file.print(F(",LiDAR_Data_Quality"));
   file.print(F(",LiDAR_Temp_Celcius"));
 
