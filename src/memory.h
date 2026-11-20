@@ -71,6 +71,7 @@ struct flashDataType{
 
   // lidar
   int16_t lidaarALT;
+  float lidaarVelocity;
   int16_t lidaarQuality;
   int16_t lidaarTemp;
 
@@ -198,6 +199,7 @@ void writeHeader() {
 
   // lidar
   file.print(F(",LiDAR_Alt_m"));
+  file.print(F(",LiDAR_Vel_ms"));
   file.print(F(",LiDAR_Data_Quality"));
   file.print(F(",LiDAR_Temp_Celcius"));
 
@@ -355,6 +357,8 @@ void dumpData(){
         
         // lidar
         file.print( flashData.lidaarALT );        
+        file.print( "," );
+        file.print( flashData.lidaarVelocity );        
         file.print( "," );
         file.print( flashData.lidaarQuality );        
         file.print( "," );
@@ -572,7 +576,8 @@ void updateFlashData(int state){
   flashData.oriz = oriZ;
 
   // lidar
-  flashData.lidaarALT = lidarAlt;
+  flashData.lidaarALT = lidarAltm;
+  flashData.lidaarVelocity = lidarVel;
   flashData.lidaarQuality = lidarFlux;
   flashData.lidaarTemp = lidarTemp;
 
@@ -689,7 +694,7 @@ void SlowDataLog(int State){
 }
 
 void dataLog(int State){
-  if (millis() - fastmillis >= 15){
+  if (millis() - fastmillis >= 20){
     fastmillis = millis();
 
     updateFlashData(State);
