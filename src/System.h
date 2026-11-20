@@ -116,7 +116,7 @@ uint32_t throttleWriteTimer;
 void setESCThrottle(int throttle){
     if (millis() - throttleWriteTimer > 20){
         throttleWriteTimer = millis();
-        if (state != INIT && throttle <= 73){ // as long as we are not in the initialize state we can change the throttle of the motors
+        if (state != INIT && throttle <= 75){ // as long as we are not in the initialize state we can change the throttle of the motors
 
             pulse = map(throttle, 0, 100, 0, 180);
 
@@ -161,11 +161,11 @@ void readESCPulse(){
 }
 
 void ESCFlight(float flightTimmy){
-    if (flightTimmy < 2.0f){
+    if (flightTimmy < 4.0f){
         ESC_Throttle = 40; // throttle in flight
     }
     else {
-        ESC_Throttle = 69;
+        ESC_Throttle = throttleOutput;
     }
 }
 
