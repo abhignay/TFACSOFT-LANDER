@@ -115,7 +115,7 @@ void updatePackets(){
   radiopacket.tlmGyroZ = gz_deg;
 
   // imu integrated data
-  radiopacket.tlmVelX = intrawvelx;           
+  radiopacket.tlmVelX = lidarVel;           
   radiopacket.tlmVelY = intrawvely;
   radiopacket.tlmVelZ = intrawvelz;
   radiopacket.tlmOriX = oriX;
