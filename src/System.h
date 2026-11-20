@@ -84,13 +84,13 @@ void servoStartup(){
 
 };
 
-// give PID angles as mixer inputs and get individual servo angles
+// give PID angles as mma inputs and get individual servo angles
 void writeServoAngles(){
-    // mixer
-    v1_command = -yawOutput + rollOutput;
-    v2_command = pitchOutput + rollOutput;
-    v3_command = yawOutput + rollOutput;
-    v4_command = -pitchOutput + rollOutput;
+    // motor mixing alg
+    v1_command = -yawOutput - rollOutput;
+    v2_command = pitchOutput - rollOutput;
+    v3_command = yawOutput - rollOutput;
+    v4_command = -pitchOutput - rollOutput;
 
     // write servo angles 
     ServoXPlus.write(centerXP + v1_command);
@@ -139,7 +139,7 @@ void setESCThrottle(int throttle){
 
 
 // function for writing throttle to esc from serial
-void UserwriteThrottle(){
+void userWriteThrottle(){
     if (Serial.available()) {
         String input = Serial.readStringUntil('\n'); // Read user input
         input.trim(); // Remove newline and spaces
@@ -161,7 +161,7 @@ void readESCPulse(){
 }
 
 void ESCFlight(float flightTimmy){
-    if (flightTimmy < 3.0f){
+    if (flightTimmy < 2.0f){
         ESC_Throttle = 40; // throttle in flight
     }
     else {
