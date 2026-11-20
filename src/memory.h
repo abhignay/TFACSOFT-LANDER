@@ -70,7 +70,7 @@ struct flashDataType{
   float oriz;
 
   // lidar
-  int16_t lidaarALT;
+  float lidaarALT;
   float lidaarVelocity;
   int16_t lidaarQuality;
   int16_t lidaarTemp;
@@ -143,8 +143,17 @@ struct flashDataType{
   float roll_rateError;
   float roll_Output;
 
+  // altitude pid
+  float alt_outerKP;
+  float alt_Heighterror;
+  float altitude_ITerm;
+  float alt_rateError;
+  float alt_OutputThrust;
+  float alt_OutputThrotle;
+
   // pid gen
   float pidSampleTime;
+  float altPidSampleTimemilliSec;
 
   // esc
   float MotorThrottle;
@@ -287,8 +296,17 @@ void writeHeader() {
   file.print(F(",Roll_Rate_Error"));
   file.print(F(",Roll_Output"));
 
+  // altitude PID
+  file.print(F(",Alt_KP_Outer"));
+  file.print(F(",Alt_Error"));
+  file.print(F(",Alt_ITerm"));
+  file.print(F(",Alt_Rate_Error"));
+  file.print(F(",Alt_Output_Thrust"));
+  file.print(F(",Alt_Output_Throttle"));
+
   // PID general
-  file.print(F(",PID_Sample_Time"));
+  file.print(F(",PID_Sample_Time_ms"));
+  file.print(F(",Alt_PID_Sample_Time_ms"));
 
   // esc
   file.print(F(",ESC_Throttle_%"));
@@ -509,8 +527,24 @@ void dumpData(){
         file.print( flashData.roll_Output );
         file.print( "," );
 
+        // altitude PID
+        file.print( flashData.alt_outerKP );
+        file.print( "," );
+        file.print( flashData.alt_Heighterror );
+        file.print( "," );
+        file.print( flashData.altitude_ITerm );
+        file.print( "," );
+        file.print( flashData.alt_rateError );
+        file.print( "," );
+        file.print( flashData.alt_OutputThrust );
+        file.print( "," );
+        file.print( flashData.alt_OutputThrotle );
+        file.print( "," );
+
         // general PID
         file.print( flashData.pidSampleTime );
+        file.print( "," );
+        file.print( flashData.altPidSampleTimemilliSec );
         file.print( "," );
 
         // esc
@@ -661,15 +695,24 @@ void updateFlashData(int state){
   flashData.yaw_rateError = y_rateErr;
   flashData.yaw_Output = yawOutput;
 
-  //yaw
+  //roll
   flashData.roll_outerKP = r_Kp_outer;
   flashData.roll_innerKP = r_kp;
   flashData.roll_ITerm = r_ITerm;
   flashData.roll_rateError = r_rateErr;
   flashData.roll_Output = rollOutput;
 
+  // altitude
+  flashData.alt_outerKP = alt_Kp_outer;
+  flashData.alt_Heighterror = altErr;
+  flashData.altitude_ITerm = alt_ITerm;
+  flashData.alt_rateError = alt_rateErr;
+  flashData.alt_OutputThrust = hoverAltOutput;
+  flashData.alt_OutputThrotle = throttleOutput;
+
   // pid gen
   flashData.pidSampleTime = pidDelT;
+  flashData.altPidSampleTimemilliSec = altSampleTime;
 
   // esc
   flashData.MotorThrottle = ESC_Throttle;
