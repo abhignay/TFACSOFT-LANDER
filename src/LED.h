@@ -64,6 +64,17 @@ void led_hover(){
     }
 }
 
+void led_hoverEnd(){
+    int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
+    led.setPixelColor( 0, blink * 200, blink * 80, blink * 30); // cyan blue
+    led.show();
+    
+    if (millis()- lastPeriodStart >= periodDuration){
+        lastPeriodStart = millis();
+        tone(buzzer, 800, onDuration); // play 2451 Hz tone in background for 'onDuration'
+    }
+}
+
 void led_descent(){
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
     led.setPixelColor( 0, blink * 0, blink * 0, blink * 255); // blue
@@ -82,7 +93,7 @@ void led_abort(){
     
     if (millis()- lastPeriodStart >= periodDuration){
         lastPeriodStart = millis();
-        tone(buzzer, 1234, onDuration); // play 2451 Hz tone in background for 'onDuration'
+        tone(buzzer, 1466, onDuration); // play 2451 Hz tone in background for 'onDuration'
     }
 }
 
