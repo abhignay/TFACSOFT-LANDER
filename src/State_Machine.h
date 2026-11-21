@@ -8,16 +8,16 @@
 
   State3 - HOVER - At our desired altitude, hold altitude, attitude and position
   
-  State4 - ABORT - Cutoff motor, switch to landed. 
-
-  In the future if there is any anomaly during flight, the GCS operator will send an abort command from the 
+  State4 - ABORT - Cutoff motor, switch to landed. In the future if there is any anomaly during flight, the GCS operator will send an abort command from the 
   GCS, vehicle will ignore hover time and immediately descend and land
 
-  State5 - DESCENT  - after a set period of time, lower the craft to ground level
+  State5 - END OF HOVER - New color blinks, lets us know hopper is 2s from ending hover.
 
-  State6 - LANDED - move all data from flash chip to sd card. yellow
+  State6 - DESCENT  - after a set period of time, lower the craft to ground level
 
-  State7 - PARTY - cycle through an rgb with happy buzzer tones!
+  State7 - LANDED - move all data from flash chip to sd card. yellow
+
+  State8 - PARTY - cycle through an rgb with happy buzzer tones!
 */
 
 // state machine
@@ -27,6 +27,7 @@ enum FlightState{
   TAKEOFF,
   HOVER,
   ABORT,
+  END_OF_HOVER,
   DESCENT,
   LANDED,
   PARTY
@@ -85,9 +86,9 @@ void hoveringAltReached(float altitude){
 }
 
 // HOVER state func
-void hoverComplete(float fltTime){
-  if (fltTime > 13){
-    state = DESCENT;
+void switchToHoverEnd(float fltTime){
+  if (fltTime >= 11){
+    state = END_OF_HOVER;
   }
 }
 
@@ -95,6 +96,13 @@ void hoverComplete(float fltTime){
 void abortHover(float oriX, float oriY){ //pitch, yaw
   if (oriX > 35.0 || oriY > 35.0 || oriX < -35.0 || oriY < -35.0){ // angle set to 45 degree
     state = ABORT;
+  }
+}
+
+// END_OF_HOVER state func
+void actualEndHover(float fltTime){
+  if (fltTime > 14){
+    state = DESCENT;
   }
 }
 
