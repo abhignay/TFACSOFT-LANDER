@@ -42,6 +42,17 @@ void led_idle()
     }
 }
 
+void led_motorStartup(){
+    int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
+    led.setPixelColor( 0, blink * 0, blink * 100, blink * 50); // white
+    led.show();
+    
+    if (millis()- lastPeriodStart >= periodDuration){
+        lastPeriodStart = millis();
+        tone(buzzer, 2100, onDuration); // play 2451 Hz tone in background for 'onDuration'
+    }
+}
+
 void led_takeoff(){
     int blink = (millis() % 1000) < 900; // 1000 is the period between blinks, 500 is the length of blink
     led.setPixelColor( 0, blink * 255, blink * 255, blink * 255); // white
