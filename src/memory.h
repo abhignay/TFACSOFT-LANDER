@@ -142,6 +142,7 @@ struct flashDataType{
   float roll_ITerm;
   float roll_rateError;
   float roll_Output;
+  float roll_setPOINT;
 
   // altitude pid
   float alt_outerKP;
@@ -156,7 +157,8 @@ struct flashDataType{
   float altPidSampleTimemilliSec;
 
   // esc
-  float MotorThrottle;
+  float UpperMotorThrottle;
+  float LowerMotorThrottle;
   int UpperESCPulse;
   int LowerESCPulse;
 
@@ -295,6 +297,7 @@ void writeHeader() {
   file.print(F(",Roll_ITerm"));
   file.print(F(",Roll_Rate_Error"));
   file.print(F(",Roll_Output"));
+  file.print(F(",Roll_Setpoint"));
 
   // altitude PID
   file.print(F(",Alt_KP_Outer"));
@@ -309,7 +312,8 @@ void writeHeader() {
   file.print(F(",Alt_PID_Sample_Time_ms"));
 
   // esc
-  file.print(F(",ESC_Throttle_%"));
+  file.print(F(",Upper_ESC_Throttle_%"));
+  file.print(F(",Lower_ESC_Throttle_%"));
   file.print(F(",Upper_ESC_Pulse"));
   file.print(F(",Lower_ESC_Pulse"));
 
@@ -526,6 +530,8 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.roll_Output );
         file.print( "," );
+        file.print( flashData.roll_setPOINT );
+        file.print( "," );
 
         // altitude PID
         file.print( flashData.alt_outerKP );
@@ -548,7 +554,9 @@ void dumpData(){
         file.print( "," );
 
         // esc
-        file.print( flashData.MotorThrottle );
+        file.print( flashData.UpperMotorThrottle );
+        file.print( "," );
+        file.print( flashData.LowerMotorThrottle );
         file.print( "," );
         file.print( flashData.UpperESCPulse );
         file.print( "," );
@@ -701,6 +709,7 @@ void updateFlashData(int state){
   flashData.roll_ITerm = r_ITerm;
   flashData.roll_rateError = r_rateErr;
   flashData.roll_Output = rollOutput;
+  flashData.roll_setPOINT = r_setpoint;
 
   // altitude
   flashData.alt_outerKP = alt_Kp_outer;
@@ -715,7 +724,8 @@ void updateFlashData(int state){
   flashData.altPidSampleTimemilliSec = altSampleTime;
 
   // esc
-  flashData.MotorThrottle = ESC_Throttle;
+  flashData.UpperMotorThrottle = U_ESCthrtl;
+  flashData.LowerMotorThrottle = L_ESCthrtl;
   flashData.UpperESCPulse = U_ESCPulse;
   flashData.LowerESCPulse = L_ESCPulse;
 
