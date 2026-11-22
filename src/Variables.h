@@ -77,6 +77,16 @@ float lastLidarAlt;
 float lidarVel;
 float lidarAltm;
 
+bool lidarBiased = false;
+float lidarOffset;
+int16_t realLidarAlt;
+uint32_t lidarSamplingTime;
+uint16_t tfTick, lastTickeryTick;
+
+uint32_t currlidarVelTime;
+uint32_t prevlidarVelTime;
+float lidarDelT;
+
 // timing
 float ontime; 
 float flightTime;
