@@ -3,27 +3,29 @@
 
   State1 - IDLE - Beep buzzer at tone + green light blinking. We are waiting for a GCS command to lift off the craft
 
-  State2 - TAKEOFF - Raise the craft at 0.5m/s to the set altitude
-  once reached switch to HOVER
+  State2 - TAKEOFF - Raise the craft at 0.5m/s to the set altitude once reached switch to MOTOR_STARTUP
 
-  State3 - HOVER - At our desired altitude, hold altitude, attitude and position
+  State3 - MOTOR_STARTUP - Motor throttle at 40% for 3s then switch to HOVER
+
+  State4 - HOVER - At our desired altitude, hold altitude, attitude and position
   
-  State4 - ABORT - Cutoff motor, switch to landed. In the future if there is any anomaly during flight, the GCS operator will send an abort command from the 
+  State5 - ABORT - Cutoff motor, switch to landed. In the future if there is any anomaly during flight, the GCS operator will send an abort command from the 
   GCS, vehicle will ignore hover time and immediately descend and land
 
-  State5 - END OF HOVER - New color blinks, lets us know hopper is 2s from ending hover.
+  State6 - END OF HOVER - New color blinks, lets us know hopper is 2s from ending hover.
 
-  State6 - DESCENT  - after a set period of time, lower the craft to ground level
+  State7 - DESCENT  - after a set period of time, lower the craft to ground level
 
-  State7 - LANDED - move all data from flash chip to sd card. yellow
+  State8 - LANDED - move all data from flash chip to sd card. yellow
 
-  State8 - PARTY - cycle through an rgb with happy buzzer tones!
+  State9 - PARTY - cycle through an rgb with happy buzzer tones!
 */
 
 // state machine
 enum FlightState{
   INIT,
   IDLE,
+  MOTOR_STARTUP,
   TAKEOFF,
   HOVER,
   ABORT,
@@ -69,12 +71,19 @@ unsigned long launchtime;
 
 void waitForLiftoff(int liftoffSig){
   if (liftoffSig == 5){ // check this
-    state = TAKEOFF;
+    state = MOTOR_STARTUP;
     launchtime = millis();
 
     Serial.println("Launch Commanded!");
     Serial.println("Proceeding to Takeoff...");
     Serial.println(); // dummy print
+  }
+}
+
+// MOTOR_STARTUP state func
+void startMotor(float fltTime){
+  if (fltTime >= 3){
+    state = TAKEOFF;
   }
 }
 
@@ -145,7 +154,8 @@ void offCamera(int py1, int py2){
 // }
 
 void killThrottle(){
-  ESC_Throttle = 0; // set throttle to 0 in case of an abort
+  U_ESCthrtl = 0; // set throttle to 0 in case of an abort
+  L_ESCthrtl = 0;
 }
 
 // general functions
