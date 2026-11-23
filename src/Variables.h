@@ -181,10 +181,13 @@ float y_Kp_outer = 2.0;
 float r_Kp_outer = 1.4;
 float alt_Kp_outer = 0.75;
 
-float p_kp = 0.22, y_kp = 0.22, r_kp = 0.035, alt_kp = 5; // 0.035
+float p_kp = 0.22, y_kp = 0.22, r_kp = 0.06, alt_kp = 5; // 0.035
 float p_ki = 0.25, y_ki = 0.25, r_ki = 0.041, alt_ki = 3; // 0.041
 
 float pitchErr, yawErr, rollErr, altErr;
 float p_rateErr, y_rateErr, r_rateErr, alt_rateErr;
 uint32_t pidDelT;
 uint32_t altDelT;
+
+// tilt priority vane clamping
+float yawTilt, pitchTilt, rollSpin;
