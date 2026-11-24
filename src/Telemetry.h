@@ -159,7 +159,7 @@ void updatePackets(){
   radiopacket3.tlmServStatus = servoStatus;
 
   //esc
-  radiopacket3.tlmESC_Thrttle = ESC_Throttle;
+  radiopacket3.tlmESC_Thrttle = U_ESCthrtl;
 
   // tlm general
   radiopacket3.tlmSig = rfmRSSI;
@@ -253,21 +253,24 @@ void PerformGroundCommand() {
     
     case 7:
 
-      ESC_Throttle = 10;
+      U_ESCthrtl = 10;
+      L_ESCthrtl = 10;
       Serial.println("COMMAND RECIEVED - MOTOR THRUST 70%");
       commandPacket.cmdMotorState = -1;
       break;
 
     case 2:
 
-      ESC_Throttle = 5;
+      U_ESCthrtl = 5;
+      L_ESCthrtl = 5;
       Serial.println("COMMAND RECIEVED - MOTOR THRUST 20%");
       commandPacket.cmdMotorState = -1;
       break;
     
     case 0:
 
-      ESC_Throttle = 0;
+      U_ESCthrtl = 0;
+      L_ESCthrtl = 0;
       Serial.println("COMMAND RECIEVED - MOTOR THRUST 0%");
       commandPacket.cmdMotorState = -1;
       break;
