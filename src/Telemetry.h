@@ -350,6 +350,7 @@ void PerformGroundCommand() {
 
       Serial.println("COMMAND RECIEVED - LAND VEHICLE");
       abortSignal = true;
+      state = ABORT;
       commandPacket.cmdVehControls = -1;
       break;
       
