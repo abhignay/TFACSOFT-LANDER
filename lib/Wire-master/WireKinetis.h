@@ -43,37 +43,38 @@
 #define WIRE_HAS_END 1
 
 
+// WIRE_INTERFACES_COUNT is defined in core library pins_arduino.h
+#if WIRE_INTERFACES_COUNT >= 1
+#define WIRE_IMPLEMENT_WIRE
+#endif
+#if WIRE_INTERFACES_COUNT >= 2
+#define WIRE_IMPLEMENT_WIRE1
+#endif
+#if WIRE_INTERFACES_COUNT >= 3
+#define WIRE_IMPLEMENT_WIRE2
+#endif
+#if WIRE_INTERFACES_COUNT >= 4
+#define WIRE_IMPLEMENT_WIRE3
+#endif
+
+
 // Teensy LC
 #if defined(__MKL26Z64__)
-#define WIRE_IMPLEMENT_WIRE
-//Wire1 consumes precious memory on Teensy LC
-//#define WIRE_IMPLEMENT_WIRE1
 #define WIRE_HAS_STOP_INTERRUPT
 
 // Teensy 3.0
 #elif defined(__MK20DX128__)
-#define WIRE_IMPLEMENT_WIRE
 
 // Teensy 3.1 & 3.2
 #elif defined(__MK20DX256__)
-#define WIRE_IMPLEMENT_WIRE
-#define WIRE_IMPLEMENT_WIRE1
 
 // Teensy 3.5
 #elif defined(__MK64FX512__)
-#define WIRE_IMPLEMENT_WIRE
-#define WIRE_IMPLEMENT_WIRE1
-#define WIRE_IMPLEMENT_WIRE2
 #define WIRE_HAS_START_INTERRUPT
 #define WIRE_HAS_STOP_INTERRUPT
 
 // Teensy 3.6
 #elif defined(__MK66FX1M0__)
-#define WIRE_IMPLEMENT_WIRE
-#define WIRE_IMPLEMENT_WIRE1
-#define WIRE_IMPLEMENT_WIRE2
-//Wire3 is seldom used on Teensy 3.6
-//#define WIRE_IMPLEMENT_WIRE3
 #define WIRE_HAS_START_INTERRUPT
 #define WIRE_HAS_STOP_INTERRUPT
 
@@ -85,7 +86,7 @@ class TwoWire : public Stream
 public:
 	// Hardware description struct
 	typedef struct {
-		volatile uint32_t &clock_gate_register;
+		uintptr_t clock_gate_register;
 		uint32_t clock_gate_mask;
 		uint8_t  sda_pin[5];
 		uint8_t  sda_mux[5];
@@ -99,8 +100,9 @@ public:
 	static const I2C_Hardware_t i2c3_hardware;
 public:
 	constexpr TwoWire(uintptr_t port_addr, const I2C_Hardware_t &myhardware)
-		: port_addr(port_addr), hardware(myhardware) {
+		: portAddr(port_addr), hardware(myhardware) {
 	}
+	friend uintptr_t Teensyduino_Test_constinit_Wire(int instance, int index);
 	void begin();
 	void begin(uint8_t address);
 	void begin(int address) {
@@ -190,13 +192,13 @@ public:
 	}
 	using Print::write;
 private:
-	KINETIS_I2C_t& port() { return (*(KINETIS_I2C_t *) port_addr); }
+	KINETIS_I2C_t& port() { return (*(KINETIS_I2C_t *) portAddr); }
 	uint8_t i2c_status(void) {
 		return port().S;
 	}
 	void isr(void);
 	bool wait_idle(void);
-	uintptr_t port_addr;
+	uintptr_t portAddr;
 	const I2C_Hardware_t &hardware;
 	uint8_t rxBuffer[BUFFER_LENGTH] = {};
 	uint8_t rxBufferIndex = 0;

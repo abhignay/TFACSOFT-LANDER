@@ -56,16 +56,18 @@ public:
 		uint32_t clock_gate_mask;
 		pin_info_t sda_pins[cnt_sda_pins];
 		pin_info_t scl_pins[cnt_scl_pins];
-		IRQ_NUMBER_t irq;
+		IRQ_NUMBER_t irq_number;
+		void (*irq_function)(void);
 	} I2C_Hardware_t;
 	static const I2C_Hardware_t i2c1_hardware;
 	static const I2C_Hardware_t i2c2_hardware;
 	static const I2C_Hardware_t i2c3_hardware;
 	static const I2C_Hardware_t i2c4_hardware;
 public:
-	constexpr TwoWire(IMXRT_LPI2C_t *myport, const I2C_Hardware_t &myhardware)
-		: port(myport), hardware(myhardware) {
+	constexpr TwoWire(const uintptr_t _portAddr, const I2C_Hardware_t &myhardware)
+		: portAddr(_portAddr), hardware(myhardware) {
 	}
+	friend uintptr_t Teensyduino_Test_constinit_Wire(int instance, int index);
 	void begin();
 	void begin(uint8_t address);
 	void begin(int address) {
@@ -74,7 +76,7 @@ public:
 	void end();
 	void setClock(uint32_t frequency);
 	void setSDA(uint8_t pin);
-	void setSCL(uint8_t pin); 
+	void setSCL(uint8_t pin);
 	void beginTransmission(uint8_t address) {
 		txBuffer[0] = (address << 1);
 		transmitting = 1;
@@ -155,11 +157,13 @@ public:
 	}
 	using Print::write;
 private:
-	//void isr(void);
+	void isr(void);
 	//bool wait_idle(void);
+	void configSDApin(uint8_t index);
+	void configSCLpin(uint8_t index);
 	bool wait_idle();
 	bool force_clock();
-	IMXRT_LPI2C_t * const port;
+	const uintptr_t portAddr;
 	const I2C_Hardware_t &hardware;
 	uint8_t	sda_pin_index_ = 0x0;	// default is always first item
 	uint8_t	scl_pin_index_ = 0x0;
@@ -180,10 +184,10 @@ private:
 	void (*user_onRequest)(void) = nullptr;
 	void (*user_onReceive)(int) = nullptr;
 	void sda_rising_isr(void);
-	friend void i2c0_isr(void);
-	friend void i2c1_isr(void);
-	friend void i2c2_isr(void);
-	friend void i2c3_isr(void);
+	friend void lpi2c1_isr(void);
+	friend void lpi2c2_isr(void);
+	friend void lpi2c3_isr(void);
+	friend void lpi2c4_isr(void);
 	friend void sda_rising_isr0(void);
 	friend void sda_rising_isr1(void);
 };
