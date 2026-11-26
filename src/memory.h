@@ -127,6 +127,7 @@ struct flashDataType{
   float pitch_innerKP;
   float pitch_ITerm;
   float pitch_rateError;
+  float pitch_rateError_body;
   float pitch_Output;
 
   // yaw
@@ -134,6 +135,7 @@ struct flashDataType{
   float yaw_innerKP;
   float yaw_ITerm;
   float yaw_rateError;
+  float yaw_rateError_body;
   float yaw_Output;
 
   // roll
@@ -282,6 +284,7 @@ void writeHeader() {
   file.print(F(",Pitch_KP_Inner"));
   file.print(F(",Pitch_ITerm"));
   file.print(F(",Pitch_Rate_Error"));
+  file.print(F(",Pitch_Rate_Error_Body"));
   file.print(F(",Pitch_Output"));
 
   // yaw PID
@@ -289,6 +292,7 @@ void writeHeader() {
   file.print(F(",Yaw_KP_Inner"));
   file.print(F(",Yaw_ITerm"));
   file.print(F(",Yaw_Rate_Error"));
+  file.print(F(",Yaw_Rate_Error_Body"));
   file.print(F(",Yaw_Output"));
 
   // roll PID
@@ -504,6 +508,8 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.pitch_rateError );
         file.print( "," );
+        file.print( flashData.pitch_rateError_body );
+        file.print( "," );
         file.print( flashData.pitch_Output );
         file.print( "," );
         
@@ -515,6 +521,8 @@ void dumpData(){
         file.print( flashData.yaw_ITerm );
         file.print( "," );
         file.print( flashData.yaw_rateError );
+        file.print( "," );
+        file.print( flashData.yaw_rateError_body );
         file.print( "," );
         file.print( flashData.yaw_Output );
         file.print( "," );
@@ -694,6 +702,7 @@ void updateFlashData(int state){
   flashData.pitch_innerKP = p_kp;
   flashData.pitch_ITerm = p_ITerm;
   flashData.pitch_rateError = p_rateErr;
+  flashData.pitch_rateError_body = pitchErr_B;
   flashData.pitch_Output = pitchOutput;
 
   // yaw
@@ -701,6 +710,7 @@ void updateFlashData(int state){
   flashData.yaw_innerKP = y_kp;
   flashData.yaw_ITerm = y_ITerm;
   flashData.yaw_rateError = y_rateErr;
+  flashData.yaw_rateError_body = yawErr_B;
   flashData.yaw_Output = yawOutput;
 
   //roll
