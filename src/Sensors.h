@@ -208,25 +208,44 @@ void getMagData(){
 }
 
 // lidar functions
-
 int16_t  tfAddr = TFL_DEF_ADR;
-bool lidarBiased = false;
-int lidarOffset;
-int16_t realLidarAlt;
-uint32_t lidarSamplingTime;
+
+void getlidarVelocity(){
+  currlidarVelTime = micros();
+  
+
+  lidarDelT = (currlidarVelTime - prevlidarVelTime)/1000000.0f;
+
+  if (lidarDelT <= 0.0f || lidarDelT > 0.2f){    
+    
+    lastLidarAlt = lidarAltm;
+    prevlidarVelTime = currlidarVelTime;
+  }
+
+  // getting vel
+  lidarVel = (lidarAltm - lastLidarAlt)/lidarDelT;
+}
 
 void getLiDarData(){
   if (millis() - lidarSamplingTime >= 5){
     lidarSamplingTime = millis();
 
-    lidar.getData(realLidarAlt, lidarFlux, lidarTemp, tfAddr);
+    lidar.getData(realLidarAlt, lidarFlux, framelidarTemp, tfAddr);
+    lidar.Get_Time(tfTick, tfAddr);
+
+    if (tfTick == lastTickeryTick) return;
+    lastTickeryTick = tfTick;
 
     if (lidarFlux != -1){
       lidarAlt = realLidarAlt;
       lidarAlt -= lidarOffset;
+      lidarAltm = lidarAlt / 100.0f;
 
-      lidarTemp = int16_t(lidarTemp/100);
     }
+
+    lidarTemp = int16_t(framelidarTemp/100);
+
+    getlidarVelocity();
   }
 }
 
@@ -234,10 +253,10 @@ void debiasLiDar(){
   if (!lidarBiased){
     int lidarAltSum = 0;
     for (int i = 0; i < 100; i++){
-      lidar.getData(lidarAlt, tfAddr);
-      lidarAltSum = lidarAltSum + lidarAlt;
+      lidar.getData(realLidarAlt, tfAddr);
+      lidarAltSum = lidarAltSum + realLidarAlt;
     }
-    lidarOffset = (lidarAltSum / 100);
+    lidarOffset = (lidarAltSum);
     lidarBiased = true;
   }
 
@@ -261,19 +280,19 @@ void sendGCSData(){
   if (millis() - GCSms >= 200){
     GCSms = millis();
 
-    Serial.print(kalmanax);
+    Serial.print(rawax);
     Serial.print(", ");
-    Serial.print(kalmanay);
+    Serial.print(raway);
     Serial.print(", ");
-    Serial.print(kalmanaz);
+    Serial.print(rawaz);
     Serial.print(", ");
-    Serial.print(gx_rads);
+    Serial.print(gx_deg);
     Serial.print(", ");
-    Serial.print(gy_rads);
+    Serial.print(gy_deg);
     Serial.print(", ");
-    Serial.print(gz_rads);
+    Serial.print(gz_deg);
     Serial.print(", ");
-    Serial.print(kalmanvelx);
+    Serial.print(lidarVel);
     Serial.print(", ");
     Serial.print(kalmanvely);
     Serial.print(", ");
@@ -285,7 +304,7 @@ void sendGCSData(){
     Serial.print(", ");
     Serial.print(oriZ);
     Serial.print(", ");
-    Serial.print(kalmanalt);
+    Serial.print(lidarAltm);
     Serial.print(", ");
 
     Serial.print(gnssFix);
@@ -297,7 +316,7 @@ void sendGCSData(){
     Serial.print(gnssVelUnc);
     Serial.print(", ");
 
-    Serial.print(kalmanalt);
+    Serial.print(rawalt);
     Serial.print(", ");
     Serial.print(pres);
     Serial.print(", ");
@@ -327,7 +346,7 @@ void sendGCSData(){
     Serial.print(servoStatus);
     Serial.print(", ");
 
-    Serial.print(thrttle);
+    Serial.print(U_ESCthrtl);
     Serial.print(", ");
 
     Serial.print(rfmRSSI);
