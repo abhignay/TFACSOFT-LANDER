@@ -115,21 +115,15 @@ void dataUpdate(){
   prevTime = currTime;
 }
 
-uint32_t servMillis;
 void loop() 
 {
   
   dataUpdate(); // creates and updates the data variables
-  setESCThrottle(ESC_Throttle);
+  setESCThrottle(U_ESCthrtl, L_ESCthrtl);
+  writeServoAngles();
 
   sendGCSData(); // print data to serial monitor
   sendData();
-  
-
-  if (millis() - servMillis >= 20 && state != INIT){
-    servMillis = millis();
-    writeServoAngles();
-  }
   
   //state machine
   if (state == ABORT){ // something has gone wrong :(
@@ -159,17 +153,23 @@ void loop()
 
     servoStartup();
     zeroOri();
-    // PID();
+    // controllers();
     zeroIntegrator();
 
     SlowDataLog(state);
     abortHover(oriY, oriZ);
     
+  }
+  else if (state == MOTOR_STARTUP){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee
+    led_motorStartup();
+    dataLog(state);
+    ESCStartup();
+    startMotor(flightTime);
   } 
   else if (state == TAKEOFF){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee
     led_takeoff();
     dataLog(state);
-    ESCFlight(flightTime);
+    ESCFlight();
     hoveringAltReached(lidarAlt);
     controllers();
     abortHover(oriY, oriZ);
@@ -177,16 +177,24 @@ void loop()
   else if (state == HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
     led_hover();
     abortHover(oriY, oriZ);
-    ESCFlight(flightTime);
+    ESCFlight();
     controllers();
     dataLog(state);
-    hoverComplete(flightTime);
+    switchToHoverEnd(flightTime);
+  }
+  else if (state == END_OF_HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
+    led_hoverEnd();
+    abortHover(oriY, oriZ);
+    ESCFlight();
+    controllers();
+    dataLog(state);
+    actualEndHover(flightTime);
   }
   else if (state == DESCENT){ // we have reached apogee deploy drogue parachute
-    led_descent();
-    controllers();
-    dataLog(state); 
     ESCLand();
+    led_descent();
+    // controllers();
+    dataLog(state); 
     landed_check(lidarAlt);
   }
   else if (state == LANDED){ // we have landed transferring data from flash to micro sd
