@@ -103,7 +103,7 @@ void switchToHoverEnd(float fltTime){
 
 // ABORT state func
 void abortHover(float oriX, float oriY){ //pitch, yaw
-  if (oriX > 35.0 || oriY > 35.0 || oriX < -35.0 || oriY < -35.0){ // angle set to 45 degree
+  if (oriX > 35.0 || oriY > 35.0 || oriX < -35.0 || oriY < -35.0 || abortSignal == true){ // angle set to 45 degree
     state = ABORT;
   }
 }
