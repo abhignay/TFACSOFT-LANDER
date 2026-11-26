@@ -19,7 +19,8 @@ int angleNum;
 int startupOne = 0;
 
 // esc misc
-int pulse;
+int Upperpulse;
+int Lowerpulse;
 int thrttle = 0;
 
 // others
@@ -30,7 +31,7 @@ float thrustMultiplier = 17.0306/16.04419;
 // setting servo "center" positions
 int centerXP = 95;
 int centerXN = 81;
-int centerYP = 87;
+int centerYP = 89;
 int centerYN = 86;
 
 // angle cycle for each servo
@@ -61,7 +62,7 @@ void centerServo(){
 
 
 void servoStartup(){
-    if (startupOne == 0 && initMS > 3000){
+    if (startupOne == 0 && initMS > 5000){
         if (angleNum <= 34){
             servoStatus = 1;
             if (millis() - servoStartupMillis >= 150){
@@ -84,27 +85,36 @@ void servoStartup(){
 
 };
 
+uint32_t servMillis;
+
 // give PID angles as mma inputs and get individual servo angles
 void writeServoAngles(){
-    // motor mixing alg
-    v1_command = -yawOutput - rollOutput;
-    v2_command = pitchOutput - rollOutput;
-    v3_command = yawOutput - rollOutput;
-    v4_command = -pitchOutput - rollOutput;
+    if (millis() - servMillis >= 20 && state != INIT){
+        servMillis = millis();
+        // motor mixing alg
+        v1_command = -yawTilt - rollSpin;
+        v2_command = pitchTilt - rollSpin;
+        v3_command = yawTilt - rollSpin;
+        v4_command = -pitchTilt - rollSpin;
 
-    // write servo angles 
-    ServoXPlus.write(centerXP + v1_command);
-    ServoXMinus.write(centerXN + v3_command);
+        v1_command = constrain(v1_command, -45, 45);
+        v2_command = constrain(v2_command, -45, 45);
+        v3_command = constrain(v3_command, -45, 45);
+        v4_command = constrain(v4_command, -45, 45);
 
-    ServoYPlus.write(centerYP + v2_command);
-    ServoYMinus.write(centerYN + v4_command);
+        // write servo angles 
+        ServoXPlus.write((int)(centerXP + v1_command + 0.5f));
+        ServoXMinus.write((int)(centerXN + v3_command + 0.5f));
 
+        ServoYPlus.write((int)(centerYP + v2_command + 0.5f));
+        ServoYMinus.write((int)(centerYN + v4_command + 0.5f));
+    }
 }
 
 void readServoAngle(){
     XPserv_Pos = ServoXPlus.read() - 95;
     XMserv_Pos = ServoXMinus.read() - 81;
-    YPserv_Pos = ServoYPlus.read() - 87;
+    YPserv_Pos = ServoYPlus.read() - 89;
     YMserv_Pos = ServoYMinus.read() - 86;
 }
 
@@ -113,15 +123,16 @@ void readServoAngle(){
 
 uint32_t throttleWriteTimer;
 // esc throttle setting
-void setESCThrottle(int throttle){
+void setESCThrottle(int UpperThrtl, int LowerrThrtl){
     if (millis() - throttleWriteTimer > 20){
         throttleWriteTimer = millis();
-        if (state != INIT && throttle <= 75){ // as long as we are not in the initialize state we can change the throttle of the motors
+        if (state != INIT && UpperThrtl <= 85 && LowerrThrtl <= 85){ // as long as we are not in the initialize state we can change the throttle of the motors
 
-            pulse = map(throttle, 0, 100, 0, 180);
+            Upperpulse = map(UpperThrtl, 0, 100, 0, 180);
+            Lowerpulse = map(LowerrThrtl, 0, 100, 0, 180);
 
-            UpperESC.write(pulse);
-            LowerESC.write(pulse);
+            UpperESC.write(Upperpulse);
+            LowerESC.write(Lowerpulse);
 
         }
     }
@@ -132,7 +143,8 @@ void setESCThrottle(int throttle){
         UpperESC.write(0);
         LowerESC.write(0);
 
-        ESC_Throttle = 0; // setting throttle to 0 as a backup
+        U_ESCthrtl = 0; // setting throttle to 0 as a backup
+        L_ESCthrtl = 0;
 
     }
 }
@@ -160,15 +172,18 @@ void readESCPulse(){
     L_ESCPulse = LowerESC.read();
 }
 
-void ESCFlight(float flightTimmy){
-    if (flightTimmy < 4.0f){
-        ESC_Throttle = 40; // throttle in flight
-    }
-    else {
-        ESC_Throttle = throttleOutput;
-    }
+void ESCStartup(){
+    U_ESCthrtl = 40; // startup throttle is 40%
+    L_ESCthrtl = 40; // startup throttle is 40%
+}
+
+void ESCFlight(){
+    float ThrottleTrim = 0;
+    U_ESCthrtl = (throttleOutput * (1 + ThrottleTrim));
+    L_ESCthrtl = (throttleOutput * (1 - ThrottleTrim));
 }
 
 void ESCLand(){
-    ESC_Throttle = 0; // cutoff throttle when we want to land
+    U_ESCthrtl = 0;
+    L_ESCthrtl = 0; // cutoff throttle when we want to land
 }
