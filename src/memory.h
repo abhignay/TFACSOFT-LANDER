@@ -158,6 +158,10 @@ struct flashDataType{
   float pidSampleTime;
   float altPidSampleTimemilliSec;
 
+  float spinX;
+  float spinY;
+  bool spinClampingState;
+
   // esc
   float UpperMotorThrottle;
   float LowerMotorThrottle;
@@ -314,6 +318,10 @@ void writeHeader() {
   // PID general
   file.print(F(",PID_Sample_Time_ms"));
   file.print(F(",Alt_PID_Sample_Time_ms"));
+
+  file.print(F(",Spin_X"));
+  file.print(F(",Spin_Y"));
+  file.print(F(",Spin_Clamping_State"));
 
   // esc
   file.print(F(",Upper_ESC_Throttle_%"));
@@ -561,6 +569,13 @@ void dumpData(){
         file.print( flashData.altPidSampleTimemilliSec );
         file.print( "," );
 
+        file.print( flashData.spinX );
+        file.print( "," );
+        file.print( flashData.spinY );
+        file.print( "," );
+        file.print( flashData.spinClampingState );
+        file.print( "," );
+
         // esc
         file.print( flashData.UpperMotorThrottle );
         file.print( "," );
@@ -732,6 +747,10 @@ void updateFlashData(int state){
   // pid gen
   flashData.pidSampleTime = pidDelT;
   flashData.altPidSampleTimemilliSec = altSampleTime;
+
+  flashData.spinX = sX;
+  flashData.spinY = sY;
+  flashData.spinClampingState = spinClamped;
 
   // esc
   flashData.UpperMotorThrottle = U_ESCthrtl;
