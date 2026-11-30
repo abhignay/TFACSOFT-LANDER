@@ -92,10 +92,10 @@ void writeServoAngles(){
     if (millis() - servMillis >= 20 && state != INIT){
         servMillis = millis();
         // motor mixing alg
-        v1_command = -yawTilt - rollSpin;
-        v2_command = pitchTilt - rollSpin;
-        v3_command = yawTilt - rollSpin;
-        v4_command = -pitchTilt - rollSpin;
+        v1_command = -yawTilt - sX;
+        v2_command = pitchTilt - sY;
+        v3_command = yawTilt - sX;
+        v4_command = -pitchTilt - sY;
 
         v1_command = constrain(v1_command, -45, 45);
         v2_command = constrain(v2_command, -45, 45);
