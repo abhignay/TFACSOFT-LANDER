@@ -82,7 +82,7 @@ void waitForLiftoff(int liftoffSig){
 
 // MOTOR_STARTUP state func
 void startMotor(float fltTime){
-  if (fltTime >= 3){
+  if (fltTime >= 2){
     state = TAKEOFF;
   }
 }
@@ -96,7 +96,7 @@ void hoveringAltReached(float altitude){
 
 // HOVER state func
 void switchToHoverEnd(float fltTime){
-  if (fltTime >= 11){
+  if (fltTime >= 18){
     state = END_OF_HOVER;
   }
 }
@@ -110,7 +110,7 @@ void abortHover(float oriX, float oriY){ //pitch, yaw
 
 // END_OF_HOVER state func
 void actualEndHover(float fltTime){
-  if (fltTime > 14){
+  if (fltTime > 20){
     state = DESCENT;
   }
 }
