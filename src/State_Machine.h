@@ -101,13 +101,6 @@ void switchToHoverEnd(float fltTime){
   }
 }
 
-// ABORT state func
-void abortHover(float oriX, float oriY){ //pitch, yaw
-  if (oriX > 35.0 || oriY > 35.0 || oriX < -35.0 || oriY < -35.0 || abortSignal == true){ // angle set to 45 degree
-    state = ABORT;
-  }
-}
-
 // END_OF_HOVER state func
 void actualEndHover(float fltTime){
   if (fltTime > 20){
@@ -152,6 +145,63 @@ void offCamera(int py1, int py2){
 //   ServoYPlus.write(centerYP);
 //   ServoYMinus.write(centerYN);
 // }
+
+uint32_t timeOfAbort;
+uint32_t abortTimer;
+uint32_t altAbortstart;
+bool altHigh = false;
+
+uint32_t spinAbortStart;
+bool extremeSpin = false;
+
+// ABORT state func
+void abortHover(float oriX, float oriY, float Altitude, float gyroDeg){ //pitch, yaw
+  if (oriX > 35.0 || oriY > 35.0 || oriX < -35.0 || oriY < -35.0 || abortSignal == true){ // angle set to 45 degree
+    state = ABORT;
+    timeOfAbort = millis();
+  }
+
+  if (Altitude > 100){
+    if (!altHigh){
+      altHigh = true;
+      altAbortstart = millis();
+    }
+    if (millis() - altAbortstart > 200){
+      state = ABORT;
+      timeOfAbort = millis();
+    }
+  }
+  else{
+    altHigh = false;
+  }
+
+  if (abs(gyroDeg) > 180){
+    if (!extremeSpin){
+      extremeSpin = true;
+      spinAbortStart = millis();
+    }
+    if (millis() - spinAbortStart > 180){
+      state = ABORT;
+      timeOfAbort = millis();
+    }
+  }
+  else{
+      extremeSpin = false;
+  }
+}
+
+void abortMemoryHandler(){
+  abortTimer = millis() - timeOfAbort;
+
+  if (abortTimer < 4000){
+    dataLog(state);
+  }
+  else{
+    dumpData();
+    party_switch();
+  }
+
+}
 
 void killThrottle(){
   U_ESCthrtl = 0; // set throttle to 0 in case of an abort
