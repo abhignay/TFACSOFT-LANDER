@@ -29,16 +29,16 @@ float thrustMultiplier = 17.0306/16.04419;
 /*------------------------------------------------------------------------------------------INITIALIZATION---------------------------------------------------------------------------------------------------------*/
 
 // setting servo "center" positions
-int centerXP = 95;
+int centerXP = 91;
 int centerXN = 81;
 int centerYP = 89;
 int centerYN = 86;
 
 // angle cycle for each servo
-int anglesXP[35] = {centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP};
-int anglesXN[35] = {centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN + 45, centerXN, centerXN - 45, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN + 45, centerXN, centerXN - 45, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN - 45, centerXN, centerXN + 45, centerXN};
-int anglesYP[35] = {centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP + 45, centerYP, centerYP - 45, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP + 45, centerYP, centerYP - 45, centerYP, centerYP, centerYP - 45, centerYP, centerYP + 45, centerYP};
-int anglesYN[35] = {centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN - 45, centerYN, centerYN + 45, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN - 45, centerYN, centerYN + 45, centerYN, centerYN, centerYN - 45, centerYN, centerYN + 45, centerYN};
+int anglesXP[57] = {centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP, centerXP, centerXP + 15, centerXP + 15, centerXP + 15, centerXP + 30, centerXP + 30, centerXP + 30, centerXP + 45, centerXP + 45, centerXP + 45, centerXP, centerXP, centerXP - 15, centerXP - 15, centerXP - 15, centerXP - 30, centerXP - 30, centerXP - 30, centerXP - 45, centerXP - 45, centerXP - 45, centerXP};
+int anglesXN[57] = {centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN + 45, centerXN, centerXN - 45, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN + 45, centerXN, centerXN - 45, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN, centerXN - 45, centerXN, centerXN + 45, centerXN, centerXN, centerXN + 15, centerXN + 15, centerXN + 15, centerXN + 30, centerXN + 30, centerXN + 30, centerXN + 45, centerXN + 45, centerXN + 45, centerXN, centerXN, centerXN - 15, centerXN - 15, centerXN - 15, centerXN - 30, centerXN - 30, centerXN - 30, centerXN - 45, centerXN - 45, centerXN - 45, centerXN};
+int anglesYP[57] = {centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP + 45, centerYP, centerYP - 45, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP, centerYP + 45, centerYP, centerYP - 45, centerYP, centerYP, centerYP - 45, centerYP, centerYP + 45, centerYP, centerYP, centerYP + 15, centerYP + 15, centerYP + 15, centerYP + 30, centerYP + 30, centerYP + 30, centerYP + 45, centerYP + 45, centerYP + 45, centerYP, centerYP, centerYP - 15, centerYP - 15, centerYP - 15, centerYP - 30, centerYP - 30, centerYP - 30, centerYP - 45, centerYP - 45, centerYP - 45, centerYP};
+int anglesYN[57] = {centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN - 45, centerYN, centerYN + 45, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN, centerYN - 45, centerYN, centerYN + 45, centerYN, centerYN, centerYN - 45, centerYN, centerYN + 45, centerYN, centerYN, centerYN + 15, centerYN + 15, centerYN + 15, centerYN + 30, centerYN + 30, centerYN + 30, centerYN + 45, centerYN + 45, centerYN + 45, centerYN, centerYN, centerYN - 15, centerYN - 15, centerYN - 15, centerYN - 30, centerYN - 30, centerYN - 30, centerYN - 45, centerYN - 45, centerYN - 45, centerYN};
 
 // mixer matrix
 BLA::Matrix<3, 4> MAT_vaneMixer = {
@@ -62,10 +62,10 @@ void centerServo(){
 
 
 void servoStartup(){
-    if (startupOne == 0 && initMS > 5000){
-        if (angleNum <= 34){
+    if (startupOne == 0 && initMS > 2500){
+        if (angleNum <= 56){
             servoStatus = 1;
-            if (millis() - servoStartupMillis >= 150){
+            if (millis() - servoStartupMillis >= 145){
                 servoStartupMillis = millis();
 
                 ServoXPlus.write(anglesXP[angleNum]);
@@ -87,15 +87,25 @@ void servoStartup(){
 
 uint32_t servMillis;
 
+// servo corrections
+float corrections(float vaneAngle, float kPos, float kNeg){
+    if (vaneAngle > 0.0f){
+        return vaneAngle / kPos;
+    }
+    else {
+        return vaneAngle / kNeg;
+    }
+}
+
 // give PID angles as mma inputs and get individual servo angles
 void writeServoAngles(){
     if (millis() - servMillis >= 20 && state != INIT){
         servMillis = millis();
         // motor mixing alg
-        v1_command = -yawTilt - sX;
-        v2_command = pitchTilt - sY;
-        v3_command = yawTilt - sX;
-        v4_command = -pitchTilt - sY;
+        v1_command = corrections(-yawTilt - sX, 0.89f, 0.99f); // X+
+        v2_command = corrections(pitchTilt - sY, 0.85f, 0.92f); // Y+
+        v3_command = corrections(yawTilt - sX, 0.83f, 0.97f); // X-
+        v4_command = corrections(-pitchTilt - sY, 0.77f, 0.92f); // Y-
 
         v1_command = constrain(v1_command, -45, 45);
         v2_command = constrain(v2_command, -45, 45);
@@ -112,7 +122,7 @@ void writeServoAngles(){
 }
 
 void readServoAngle(){
-    XPserv_Pos = ServoXPlus.read() - 95;
+    XPserv_Pos = ServoXPlus.read() - 91;
     XMserv_Pos = ServoXMinus.read() - 81;
     YPserv_Pos = ServoYPlus.read() - 89;
     YMserv_Pos = ServoYMinus.read() - 86;
@@ -178,9 +188,14 @@ void ESCStartup(){
 }
 
 void ESCFlight(){
-    float ThrottleTrim = 0;
-    U_ESCthrtl = (throttleOutput * (1 + ThrottleTrim));
-    L_ESCthrtl = (throttleOutput * (1 - ThrottleTrim));
+    float ThrottleTrim = 0.08;
+    U_ESCthrtl = throttleOutput;
+    L_ESCthrtl = (throttleOutput * (1 + ThrottleTrim));
+
+    if (L_ESCthrtl > 85){
+        L_ESCthrtl = 85;
+        U_ESCthrtl = 85.0f / (1.0f + ThrottleTrim);
+    }
 }
 
 void ESCLand(){
