@@ -131,9 +131,7 @@ void loop()
     // centerVanes();
     killThrottle();
     zeroIntegrator();
-
-    dumpData();
-    party_switch();
+    abortMemoryHandler();
   } 
   if (state == INIT){ // initialize TFAC
     led_init();
@@ -157,7 +155,7 @@ void loop()
     zeroIntegrator();
 
     SlowDataLog(state);
-    abortHover(oriY, oriZ);
+    abortHover(oriY, oriZ, lidarAlt, gx_deg);
     
   }
   else if (state == MOTOR_STARTUP){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee
@@ -172,11 +170,11 @@ void loop()
     ESCFlight();
     hoveringAltReached(lidarAlt);
     controllers();
-    abortHover(oriY, oriZ);
+    abortHover(oriY, oriZ, lidarAlt, gx_deg);
   }
   else if (state == HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
     led_hover();
-    abortHover(oriY, oriZ);
+    abortHover(oriY, oriZ, lidarAlt, gx_deg);
     ESCFlight();
     controllers();
     dataLog(state);
@@ -184,7 +182,7 @@ void loop()
   }
   else if (state == END_OF_HOVER){ // motor has burned out, now we are just coasting to apogee, data logged at 50 hertz
     led_hoverEnd();
-    abortHover(oriY, oriZ);
+    abortHover(oriY, oriZ, lidarAlt, gx_deg);
     ESCFlight();
     controllers();
     dataLog(state);
