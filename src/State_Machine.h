@@ -190,19 +190,6 @@ void abortHover(float oriX, float oriY, float Altitude, float gyroDeg){ //pitch,
   }
 }
 
-// void abortMemoryHandler(){
-//   abortTimer = millis() - timeOfAbort;
-
-//   if (abortTimer < 4000){
-//     dataLog(state);
-//   }
-//   else{
-//     dumpData();
-//     party_switch();
-//   }
-
-// }
-
 void endAbort(){
   abortTimer = millis() - timeOfAbort;
 
