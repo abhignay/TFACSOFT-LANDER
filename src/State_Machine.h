@@ -89,7 +89,7 @@ void startMotor(float fltTime){
 
 // TAKEOFF state func
 void hoveringAltReached(float altitude){
-  if (altitude >= 50){
+  if (altitude >= 75){
     state = HOVER;
   }
 }
@@ -161,7 +161,7 @@ void abortHover(float oriX, float oriY, float Altitude, float gyroDeg){ //pitch,
     timeOfAbort = millis();
   }
 
-  if (Altitude > 100){
+  if (Altitude > 115){
     if (!altHigh){
       altHigh = true;
       altAbortstart = millis();
@@ -190,17 +190,25 @@ void abortHover(float oriX, float oriY, float Altitude, float gyroDeg){ //pitch,
   }
 }
 
-void abortMemoryHandler(){
+// void abortMemoryHandler(){
+//   abortTimer = millis() - timeOfAbort;
+
+//   if (abortTimer < 4000){
+//     dataLog(state);
+//   }
+//   else{
+//     dumpData();
+//     party_switch();
+//   }
+
+// }
+
+void endAbort(){
   abortTimer = millis() - timeOfAbort;
 
-  if (abortTimer < 4000){
-    dataLog(state);
+  if (abortTimer > 4000){
+    state = LANDED;
   }
-  else{
-    dumpData();
-    party_switch();
-  }
-
 }
 
 void killThrottle(){
