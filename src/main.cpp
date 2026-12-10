@@ -131,7 +131,9 @@ void loop()
     // centerVanes();
     killThrottle();
     zeroIntegrator();
-    abortMemoryHandler();
+    dataLog(state);
+    endAbort();
+
   } 
   if (state == INIT){ // initialize TFAC
     led_init();
