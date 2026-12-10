@@ -32,7 +32,7 @@ float thrustMultiplier = 17.0306/16.04419;
 int centerXP = 91;
 int centerXN = 81;
 int centerYP = 89;
-int centerYN = 86;
+int centerYN = 85;
 
 // angle cycle for each servo
 int anglesXP[57] = {centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP, centerXP - 45, centerXP, centerXP + 45, centerXP, centerXP, centerXP + 15, centerXP + 15, centerXP + 15, centerXP + 30, centerXP + 30, centerXP + 30, centerXP + 45, centerXP + 45, centerXP + 45, centerXP, centerXP, centerXP - 15, centerXP - 15, centerXP - 15, centerXP - 30, centerXP - 30, centerXP - 30, centerXP - 45, centerXP - 45, centerXP - 45, centerXP};
@@ -105,7 +105,7 @@ void writeServoAngles(){
         v1_command = corrections(-yawTilt - sX, 0.89f, 0.99f); // X+
         v2_command = corrections(pitchTilt - sY, 0.85f, 0.92f); // Y+
         v3_command = corrections(yawTilt - sX, 0.83f, 0.97f); // X-
-        v4_command = corrections(-pitchTilt - sY, 0.77f, 0.92f); // Y-
+        v4_command = corrections(-pitchTilt - sY, 1.00f, 1.00f); // Y-
 
         v1_command = constrain(v1_command, -45, 45);
         v2_command = constrain(v2_command, -45, 45);
@@ -125,7 +125,7 @@ void readServoAngle(){
     XPserv_Pos = ServoXPlus.read() - 91;
     XMserv_Pos = ServoXMinus.read() - 81;
     YPserv_Pos = ServoYPlus.read() - 89;
-    YMserv_Pos = ServoYMinus.read() - 86;
+    YMserv_Pos = ServoYMinus.read() - 85;
 }
 
 /*------------------------------------------------------------------------------------------ESC FUNCTIONS---------------------------------------------------------------------------------------------------------*/
