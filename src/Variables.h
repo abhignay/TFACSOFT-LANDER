@@ -104,6 +104,8 @@ uint32_t dataMillis;
 uint32_t OriMillis;
 uint32_t altUpdateMillis = millis();
 uint32_t initMS;
+uint32_t startupStartms = 0;
+uint32_t takeOffStartMs = 0;
 
 
 // telemetry radio 
