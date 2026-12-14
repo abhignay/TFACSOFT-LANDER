@@ -106,6 +106,7 @@ uint32_t altUpdateMillis = millis();
 uint32_t initMS;
 uint32_t startupStartms = 0;
 uint32_t takeOffStartMs = 0;
+uint32_t descentStartMs = 0;
 
 
 // telemetry radio 
@@ -152,6 +153,7 @@ float v4_command;
 int U_ESCthrtl, L_ESCthrtl = 0;
 int U_ESCPulse;
 int L_ESCPulse;
+float descentThrottle;
 
 // covariance variables for testing
 float covarianceax;
