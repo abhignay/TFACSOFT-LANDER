@@ -182,9 +182,36 @@ void readESCPulse(){
     L_ESCPulse = LowerESC.read();
 }
 
-void ESCStartup(){
-    U_ESCthrtl = 40; // startup throttle is 40%
-    L_ESCthrtl = 40; // startup throttle is 40%
+float throttleIDLE = 40.0f;
+float takeOffRamp = 1000.0f;
+
+
+void ESCStartup(float escFlightTime){
+    if (escFlightTime <= 2.0){
+        U_ESCthrtl = throttleIDLE; // startup throttle is 40%
+        L_ESCthrtl = throttleIDLE * (1 + 0.08f); // startup throttle is 40%
+    }
+    else if (escFlightTime < 3.0){
+        float ramp = escFlightTime - 2.0f; // ramp time is 1 secons
+        float thr = throttleIDLE + (ramp * (64 - throttleIDLE)); 
+        U_ESCthrtl = thr; // startup throttle is 40%
+        L_ESCthrtl = thr * (1 + 0.08f); // startup throttle is 40%
+
+
+    }
+}
+
+void ESCTakeOff(float escFlightTime){
+    float r = constrain((millis() - takeOffStartMs)/800.0f, 0.0f, 1.0f); // ramp time is 0.8s
+    float thro = 64 + (throttleOutput - 64) * r;
+    U_ESCthrtl = thro;
+    L_ESCthrtl = thro * (1 + 0.08f);
+
+    if (L_ESCthrtl > 85.0f) {
+        L_ESCthrtl = 85.0f;
+        U_ESCthrtl = 85.0f / (1.0f + 0.08f);
+    }
+
 }
 
 void ESCFlight(){
@@ -198,7 +225,22 @@ void ESCFlight(){
     }
 }
 
-void ESCLand(){
+void ESCLand(int alt){
+    float t = (millis() - descentStartMs) / 1000.0f;
+    float reireiramp = constrain(t / 0.3f, 0.0f, 1.0f);
+
+    float landingthrott = descentThrottle + (63.0f - descentThrottle) * reireiramp;
+
+    U_ESCthrtl = landingthrott;
+    L_ESCthrtl = landingthrott * (1 + 0.08f);
+
+    if (t > 2.5f || alt <= 10){
+        U_ESCthrtl = 0;
+        L_ESCthrtl = 0; // cutoff throttle when we want to land
+    }
+}
+
+void ESCLanded(){
     U_ESCthrtl = 0;
     L_ESCthrtl = 0; // cutoff throttle when we want to land
 }
