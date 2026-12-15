@@ -82,29 +82,32 @@ void waitForLiftoff(int liftoffSig){
 
 // MOTOR_STARTUP state func
 void startMotor(float fltTime){
-  if (fltTime >= 2){
+  if (fltTime >= 3){
     state = TAKEOFF;
+    takeOffStartMs = millis();
   }
 }
 
 // TAKEOFF state func
 void hoveringAltReached(float altitude){
-  if (altitude >= 75){
+  if (altitude >= 90){
     state = HOVER;
   }
 }
 
 // HOVER state func
 void switchToHoverEnd(float fltTime){
-  if (fltTime >= 18){
+  if (fltTime >= 13){
     state = END_OF_HOVER;
   }
 }
 
 // END_OF_HOVER state func
 void actualEndHover(float fltTime){
-  if (fltTime > 20){
+  if (fltTime > 15){
     state = DESCENT;
+    descentStartMs = millis();
+    descentThrottle = U_ESCthrtl;
   }
 }
 
@@ -161,7 +164,7 @@ void abortHover(float oriX, float oriY, float Altitude, float gyroDeg){ //pitch,
     timeOfAbort = millis();
   }
 
-  if (Altitude > 115){
+  if (Altitude > 135){
     if (!altHigh){
       altHigh = true;
       altAbortstart = millis();
