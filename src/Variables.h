@@ -87,6 +87,31 @@ uint32_t currlidarVelTime;
 uint32_t prevlidarVelTime;
 float lidarDelT;
 
+// optical flow sensor variables
+int32_t flowSumX, flowSumY = 0;
+uint8_t flowQual = 0;
+int16_t flowDX, flowDY;
+
+float K_Flow = 0.00263f;
+float SGN_FX = -1.0f;
+float SGN_FY = 1.0f;
+uint8_t Flow_Qual_Min = 30;
+float Flow_LPF = 0.3f;
+
+uint32_t flowFrames = 0, flowLastFramesUs = 0;
+
+float gyroAngFX = 0, gyroAngFY = 0;
+
+float flowVx = 0, flowVy = 0;
+float flowPx = 0, flowPy = 0;
+float flowH = 0;
+bool flowOK = false;
+
+// optical flow debuggers
+int32_t logCx, logCy;
+float logGAngX, logGAngY, logOptFlowDT;
+
+
 // timing
 float ontime; 
 float flightTime;
