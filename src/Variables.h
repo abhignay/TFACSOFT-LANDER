@@ -95,7 +95,7 @@ int16_t flowDX, flowDY;
 float K_Flow = 0.0021f;
 float SGN_FX = -1.0f;
 float SGN_FY = 1.0f;
-uint8_t Flow_Qual_Min = 70;
+uint8_t Flow_Qual_Min = 50;
 float Flow_LPF = 0.3f;
 
 uint32_t flowFrames = 0, flowLastFramesUs = 0;
