@@ -69,7 +69,7 @@ void zeroIntegrator(){
 }
 
 bool firstITerm;
-void attitudePID(){
+void attitudePID(bool rollOnly = false){
     unsigned long pidTimeNow = millis();
     pidDelT = (pidTimeNow - lastPIDTime);
 
@@ -87,8 +87,8 @@ void attitudePID(){
 
         // correcting for heading by converting errors from world frame to body frame
         float psiHeading = oriX * DEG_TO_RAD;
-        pitchErr = 0 - oriZ;
-        yawErr = 0 - oriY;
+        pitchErr = oriZ_sp - oriZ;
+        yawErr = oriY_sp - oriY;
 
         pitchErr_B = cos(psiHeading) * pitchErr - sin(psiHeading) * yawErr;
         yawErr_B = sin(psiHeading) * pitchErr + cos(psiHeading) * yawErr;
@@ -101,101 +101,123 @@ void attitudePID(){
 
         // make sure integration doesn't happen when something is messed up
         bool smallTilt = (fabs(oriY) < 15.0f && fabs(oriZ) < 15.0f);
-        
-        /*-------------------------------------------------------------------Pitch Controller-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
-        p_setpoint = 2 * pitchErr_B;
-        
-        p_rateErr = p_setpoint - gz_deg;
+        if (!rollOnly){
+            /*-------------------------------------------------------------------Pitch Controller-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+            p_setpoint = 3.5 * pitchErr_B;
+            
+            p_rateErr = p_setpoint - gz_deg;
 
-        if (smallTilt){
-            p_ITerm += (p_ki * p_rateErr * (pidDelT/1000.0f));
-        }
+            if (smallTilt){
+                p_ITerm += (p_ki * p_rateErr * (pidDelT/1000.0f));
+            }
 
-        p_ITerm = constrain(p_ITerm, -10, 10);
+            p_ITerm = constrain(p_ITerm, -15, 15);
 
-        if (p_ITerm > outMax){
-            p_ITerm = outMax;
-        }
-        else if (p_ITerm < outMin){
-            p_ITerm = outMin;
-        }
+            if (p_ITerm > outMax){
+                p_ITerm = outMax;
+            }
+            else if (p_ITerm < outMin){
+                p_ITerm = outMin;
+            }
 
-        pitchOutput = (p_kp * p_rateErr) + p_ITerm - 7.5f;
-        
-        if (pitchOutput > outMax){
-            pitchOutput = outMax;
-        }
-        else if (pitchOutput < outMin){
-            pitchOutput = outMin;
-        }
+            pitchOutput = (p_kp * p_rateErr) + p_ITerm - 24.0f;
+            
+            if (pitchOutput > outMax){
+                pitchOutput = outMax;
+            }
+            else if (pitchOutput < outMin){
+                pitchOutput = outMin;
+            }
 
-        /*---------------------------------------------------------------------Yaw Controller-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
-        y_setpoint = 2 * yawErr_B;
-        
-        y_rateErr = y_setpoint - gy_deg;
+            /*---------------------------------------------------------------------Yaw Controller-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+            y_setpoint = 3.5 * yawErr_B;
+            
+            y_rateErr = y_setpoint - gy_deg;
 
-        if (smallTilt){
-            y_ITerm += (y_ki * y_rateErr * (pidDelT/1000.0f));
-        }
+            if (smallTilt){
+                y_ITerm += (y_ki * y_rateErr * (pidDelT/1000.0f));
+            }
 
-        y_ITerm = constrain(y_ITerm, -10, 10);
+            y_ITerm = constrain(y_ITerm, -10, 10);
 
-        if (y_ITerm > outMax){
-            y_ITerm = outMax;
-        }
-        else if (y_ITerm < outMin){
-            y_ITerm = outMin;
-        }
+            if (y_ITerm > outMax){
+                y_ITerm = outMax;
+            }
+            else if (y_ITerm < outMin){
+                y_ITerm = outMin;
+            }
 
-        yawOutput = (y_kp * y_rateErr) + y_ITerm - 2.5f;
-        
-        if (yawOutput > outMax){
-            yawOutput = outMax;
+            yawOutput = (y_kp * y_rateErr) + y_ITerm + 1.5f;
+            
+            if (yawOutput > outMax){
+                yawOutput = outMax;
+            }
+            else if (yawOutput < outMin){
+                yawOutput = outMin;
+            }
         }
-        else if (yawOutput < outMin){
-            yawOutput = outMin;
+        else{
+            pitchOutput = 0;
+            yawOutput = 0;
+            p_ITerm = 0;
+            y_ITerm = 0;
         }
+        /*---------------------------------------------------------------------Pre Roll Clamping-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+        yawTilt = constrain (yawOutput, -35.0f, 35.0f);
+        pitchTilt = constrain (pitchOutput, -35.0f, 35.0f);
+
+        float yawRoom = 35 - fabs(yawTilt);
+        float pitchRoom = 35 - fabs(pitchTilt);
+        float maxRoom = yawRoom + pitchRoom;
 
         /*---------------------------------------------------------------------Roll Controller-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
-        rollErr = 0 - oriX;
+        float ROLL_TRIM;
+
+
+        if (state == MOTOR_STARTUP){
+            ROLL_TRIM = 3.0f;
+        }
+        else{
+            ROLL_TRIM = 5.0f;
+        }
+
+        rollErr = 0.0f - oriX;
 
         // wrap around roll error
         if (rollErr > 180) rollErr -= 360;
         if (rollErr < -180) rollErr += 360;
 
-        r_setpoint = 0 * rollErr; // actual gain is 1.4
-        r_setpoint = constrain(r_setpoint, -45.0f, 45.0f);
+        r_setpoint = 0.5 * rollErr; // actual gain is 1.4
+        r_setpoint = constrain(r_setpoint, -20.0f, 20.0f);
         
         r_rateErr = r_setpoint - gx_deg;
-        r_ITerm += (r_ki * r_rateErr * (pidDelT/1000.0f));
-        r_ITerm = constrain(r_ITerm, -10, 10);
 
-        if (r_ITerm > outMax){
-            r_ITerm = outMax;
-        }
-        else if (r_ITerm < outMin){
-            r_ITerm = outMin;
+        float rollTry = (r_kp * r_rateErr) + r_ITerm + ROLL_TRIM;
+
+        if (fabs(2.0f * rollTry) <= maxRoom){
+            r_ITerm += (r_ki * r_rateErr * (pidDelT/1000.0f));
+            r_ITerm = constrain(r_ITerm, -10, 10);
         }
         
-        float ROLL_TRIM = 7.0f;
         rollOutput = (r_kp * r_rateErr) + r_ITerm + ROLL_TRIM;
-        // rollOutput = 0;
-        
-        if (rollOutput > outMax){
-            rollOutput = outMax;
-        }
-        else if (rollOutput < outMin){
-            rollOutput = outMin;
-        }
+        rollOutput = constrain(rollOutput, -45.0f, 45.0f);
         /*---------------------------------------------------------------------Vane Clamping-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
-        yawTilt = constrain (yawOutput, -30.0f, 30.0f);
-        pitchTilt = constrain (pitchOutput, -30.0f, 30.0f);
 
-        float room = 25 - max(fabs(yawTilt), fabs(pitchTilt));
-        if (room < 0) room = 0;
+        float totalRoom = 2.0f * rollOutput;
+        spinClamped = fabs(totalRoom) > maxRoom;
+        totalRoom = constrain(totalRoom, -maxRoom, maxRoom);
 
-        rollSpin = constrain(rollOutput, -room, room);
+        float half = 0.5f * totalRoom;
+        sX = half, sY = half;
 
+        if (fabs(half) > pitchRoom){
+            sY = copysign(pitchRoom, half);
+            sX = totalRoom - sY;
+        }
+        else if (fabs(half) > yawRoom){
+            sX = copysign(yawRoom, half);
+            sY = totalRoom - sX;
+        }
 
         lastPIDTime = pidTimeNow;
     }    
@@ -228,7 +250,7 @@ void altitudePID(){
         }
         
         /*-------------------------------------------------------------------Hover Controller-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
-        altErr = 0.5 - lidarAltm;
+        altErr = 0.9 - lidarAltm;
         alt_setpoint = alt_Kp_outer * altErr;
         alt_setpoint = constrain(alt_setpoint, -0.5f, 0.5f);
         
@@ -250,7 +272,7 @@ void altitudePID(){
             c = 0.7f; // clamp c
         }
 
-        float hoverFF = 17.5 / c;
+        float hoverFF = 17.4 / c;
 
         hoverAltOutput = (alt_kp * alt_rateErr) + alt_ITerm + hoverFF;
         
@@ -268,7 +290,82 @@ void altitudePID(){
     }   
 }
 
-void controllers(){
-    attitudePID();
+void positionPID(){
+    unsigned long posPIDnow = millis();
+    posDelT = posPIDnow - lastPostime;
+
+    bool hovering = (state == HOVER || state == END_OF_HOVER);
+    if (!hovering && state != DESCENT){
+        firstPosTerm = true;
+        posGood = false;
+        posX_ITerm = posY_ITerm = 0;
+        posX_Output = posY_Output = 0;
+        oriY_sp = oriZ_sp = 0;
+        return;
+    }
+
+    if (posDelT > 20){
+        lastPostime = posPIDnow;
+        return;
+    }
+
+    if (posDelT >= posPIDsampleTime){
+        float dt = posDelT / 1000.0f;
+        lastPostime = posPIDnow;
+
+        if (firstPosTerm){
+            posX = posY = 0;
+            posX_ITerm = posY_ITerm = 0;
+            firstPosTerm = false;
+            return;
+        }
+
+        posGood = flowOK && (micros() - flowLastFramesUs < 100000) && fabs(flowVx) < 1.0f && fabs(flowVy) < 1.0f;
+
+        if (hovering && posGood){
+            // setting to world frame
+            float c = cos(oriX * DEG_TO_RAD);
+            float s = sin(oriX * DEG_TO_RAD);
+            velWX = c * flowVx - s * flowVy;
+            velWY = s * flowVx + c * flowVy;
+
+            posX += velWX * dt;
+            posY += velWY * dt;
+
+            // outer rate loop
+            posX_setpoint = constrain(pos_Kp_outer * (0 - posX), -0.3f, 0.3f);
+            posY_setpoint = constrain(pos_Kp_outer * (0 - posY), -0.3f, 0.3f);
+
+            // inner position loop
+            posX_rateErr = posX_setpoint - velWX;
+            posY_rateErr = posY_setpoint - velWY;
+
+            posX_ITerm = constrain(posX_ITerm + pos_ki * posX_rateErr * dt, -4.0f, 4.0f);
+            posY_ITerm = constrain(posY_ITerm + pos_ki * posY_rateErr * dt, -4.0f, 4.0f);
+
+            posX_Output = constrain(pos_kp * posX_rateErr + posX_ITerm, -posOutMax, posOutMax);
+            posY_Output = constrain(pos_kp * posY_rateErr + posY_ITerm, -posOutMax, posOutMax);
+        }
+        else{
+            posX_Output = posX_ITerm;
+            posY_Output = posY_ITerm;
+        }
+
+        oriZ_sp = POS_CTRL_ON ? posX_Output : 0;
+        oriY_sp = POS_CTRL_ON ? posY_Output : 0;
+    }
+}
+
+void controllers(bool rollOnly = false){
+    positionPID();
+    attitudePID(rollOnly);
     altitudePID();
+}
+
+bool rollResetOnce = false;
+void resetRollIntegrator(){
+    if (!rollResetOnce){
+        r_ITerm = 0;
+        rollResetOnce = true;
+    }
 }
