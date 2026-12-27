@@ -79,6 +79,8 @@ void dataUpdate(){
   getOri(gx_rads, gy_rads, gz_rads);
   // getRFM69Data();
   batVoltage();
+  flowRead();
+  flowVelocity();
 
   // read servo angle
   readServoAngle();
@@ -163,13 +165,15 @@ void loop()
   else if (state == MOTOR_STARTUP){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee
     led_motorStartup();
     dataLog(state);
-    ESCStartup();
+    ESCStartup(flightTime);
     startMotor(flightTime);
+    attitudePID(true);
   } 
   else if (state == TAKEOFF){ // in flight, logging data at 50 hertz, checks if computer has reached Apogee
     led_takeoff();
     dataLog(state);
-    ESCFlight();
+    ESCTakeOff(flightTime);
+    resetRollIntegrator();
     hoveringAltReached(lidarAlt);
     controllers();
     abortHover(oriY, oriZ, lidarAlt, gx_deg);
@@ -191,14 +195,16 @@ void loop()
     actualEndHover(flightTime);
   }
   else if (state == DESCENT){ // we have reached apogee deploy drogue parachute
-    ESCLand();
+    ESCLand(lidarAlt);
     led_descent();
-    // controllers();
+    abortHover(oriY, oriZ, lidarAlt, gx_deg);
+    controllers();
     dataLog(state); 
     landed_check(lidarAlt);
   }
   else if (state == LANDED){ // we have landed transferring data from flash to micro sd
     led_landed();
+    ESCLanded();
     dumpData();
 
     party_switch();
