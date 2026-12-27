@@ -218,6 +218,26 @@ float p_rateErr, y_rateErr, r_rateErr, alt_rateErr;
 uint32_t pidDelT;
 uint32_t altDelT;
 
+// position controller
+bool POS_CTRL_ON = false; // allowing or not allowing position control
+
+float pos_Kp_outer = 0.4f;
+float pos_kp = 5.0f;
+float pos_ki = 1.5f;
+
+float posOutMax = 6.0f;
+unsigned long posPIDsampleTime = 10;
+
+unsigned long lastPostime = 0, posDelT = 0;
+bool firstPosTerm = true, posGood = false;
+
+float posX = 0, posY = 0, velWX = 0, velWY = 0;
+float posX_setpoint = 0, posY_setpoint = 0;
+float posX_rateErr = 0, posY_rateErr = 0;
+float posX_ITerm = 0, posY_ITerm = 0;
+float posX_Output = 0, posY_Output = 0;
+float oriY_sp = 0, oriZ_sp = 0;
+
 // tilt priority vane clamping
 float yawTilt, pitchTilt, rollSpin;
 bool spinClamped;
