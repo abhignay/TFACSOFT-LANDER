@@ -103,6 +103,9 @@ void beginSensors(){
 
   // make i2c faster
   Wire.setClock(400000);
+
+  // start reading optical flow 
+  Serial1.begin(19200);
 }
 
 
@@ -140,8 +143,14 @@ void getBaroData(){
 
 
 //imu functions
-
+uint32_t imuTimeNow = micros();
+uint32_t lastIMUtime = imuTimeNow;
+float imuDt;
 void getIMUData(){
+  imuTimeNow = micros();
+
+  imuDt = (imuTimeNow - lastIMUtime) / 1e6f;
+
   // only read data when data ready
   if (accel_flag && gyro_flag) {
     accel_flag = false;
@@ -169,6 +178,11 @@ void getIMUData(){
     gz_deg = gyro.getGyroZ_rads() * RAD_TO_DEG; // yaw
 
     imutemp = accel.getTemperature_C(); // celsius, join the club 'merica
+
+    gyroAngFX += gz_deg * imuDt;
+    gyroAngFY += gy_deg * imuDt;
+
+    lastIMUtime = imuTimeNow;
   }
 }
 
@@ -260,6 +274,78 @@ void debiasLiDar(){
     lidarBiased = true;
   }
 
+}
+
+// optical flow sensor functions
+
+void flowRead(){
+
+  while (Serial1.available() >= 9) {
+    if (Serial1.read() != 0xFE) continue;
+    if (Serial1.read() != 0x04) continue;
+
+    uint8_t buf[6]; // x_l, x_h, y_l, y_h, checksum, quality
+    Serial1.readBytes(buf, 6);
+    uint8_t footer = Serial1.read();
+    if (footer != 0xAA) continue;
+
+
+    // verifying checksum
+    uint8_t sum = buf[0] + buf[1] + buf[2] + buf[3];
+    if (sum != buf[4]) continue;
+
+    flowSumX += (int16_t)((buf[1] << 8) | buf[0]);
+    flowSumY += (int16_t)((buf[3] << 8) | buf[2]); 
+
+    flowQual = buf[5];
+
+    flowFrames++;
+    flowLastFramesUs = micros();
+  }
+}
+
+void flowVelocity(){
+  // check for data integrity
+  static uint32_t lastFrames = 0;
+  if (flowFrames == lastFrames) return;   // no new data: keep the old velocity, keep collecting
+  lastFrames = flowFrames;
+
+  // timing
+  static uint32_t lastUs = micros();
+  uint32_t currUs = micros();
+  float dt = (currUs  - lastUs) * 1e-6f;
+  lastUs = currUs;
+
+  int32_t cx  = flowSumX, cy = flowSumY;
+  flowSumX = 0;
+  flowSumY = 0;
+
+  float gAngX = gyroAngFX, gAngY = gyroAngFY;   // take this window's gyro angle
+  gyroAngFX = 0;  gyroAngFY = 0;                // reset, same moment as the counts
+
+  float tilt = radians(max(fabs(oriY), fabs(oriZ)));
+  flowH = lidarAltm * cosf(tilt);
+
+  logCx = cx;  logCy = cy;
+  logGAngX = gAngX;  logGAngY = gAngY;
+  logOptFlowDT = dt;
+
+  if (dt <= 0.0f || dt > 0.1f) return;
+
+  float angX = cx * K_Flow - SGN_FX * radians(gAngX);
+  float angY = cy * K_Flow - SGN_FY * radians(gAngY);
+
+  flowOK = (flowQual >= Flow_Qual_Min) && (flowH > 0.2f);
+  if (!flowOK) return;
+
+  float dX = angX * flowH;
+  float dY = angY * flowH;
+
+  flowVx += Flow_LPF * (dX / dt - flowVx);
+  flowVy += Flow_LPF * (dY / dt - flowVy);
+
+  flowPx += dX;
+  flowPy += dY;
 }
 
 // rfm69 functions
