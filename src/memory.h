@@ -82,22 +82,20 @@ struct flashDataType{
   float kalay;
   float kalaz;
 
-  float kalvelx;
-  float kalvely;
-  float kalvelz;
-  
-  // integrated velocities
-  float intvelx;
-  float intvelxf;
-  float intvely;
-  float intvelz;
-
-  //kalman covariances
-  float covalt;
-  float covax;
-  float covay;
-  float covaz;
-  float covvel;
+  // optical flow
+  int flowFramess;
+  int flowcx;
+  int flowcy;
+  float flowgyroX;
+  float flowgyroY;
+  float flowDelT;
+  float flowQuality;
+  float flowHeight;
+  bool flowisItOK;
+  float flowVELx;
+  float flowVELy;
+  float flowPosX;
+  float flowPosY;
 
   // baro
   float rawalt;
@@ -227,14 +225,20 @@ void writeHeader() {
   file.print(F(",Kal_Acc_y_mss"));
   file.print(F(",Kal_Acc_z_mss"));
 
-  file.print(F(",Kal_Vel_x_ms")); // from kalman filter
-  file.print(F(",Kal_Vel_y_ms")); // from kalman filter
-  file.print(F(",Kal_Vel_z_ms")); // from kalman filter
-
-  file.print(F(",Int_Raw_Vel_x_ms"));
-  file.print(F(",Int_Filt_Vel_x_ms")); // using kalmanax
-  file.print(F(",Int_Raw_Vel_y_ms"));
-  file.print(F(",Int_Raw_Vel_z_ms"));
+  // optical flow
+  file.print(F(",Flow_Frames"));
+  file.print(F(",Flow_Cx"));
+  file.print(F(",Flow_Cy"));
+  file.print(F(",Flow_GAngX_deg"));
+  file.print(F(",Flow_GAngY_deg"));
+  file.print(F(",Flow_dt_sec"));
+  file.print(F(",Flow_Qual"));
+  file.print(F(",Flow_H_meters"));
+  file.print(F(",Flow_Ok"));
+  file.print(F(",Flow_Vx_ms"));
+  file.print(F(",Flow_Vy_ms"));
+  file.print(F(",Flow_Px_m"));
+  file.print(F(",Flow_Py_m"));
 
   //gnss data
   file.print(F(",Latitude"));
@@ -254,13 +258,6 @@ void writeHeader() {
   file.print(F(",GNSS_Vel_Acc_m_s"));
   file.print(F(",GNSS_pDOP"));
   file.print(F(",GNSS_Fix"));
-
-  //kalman covariances
-  file.print(F(",Covariance_Alt"));
-  file.print(F(",Covariance_AX"));
-  file.print(F(",Covariance_AY"));
-  file.print(F(",Covariance_AZ"));
-  file.print(F(",Covariance_Vel"));
 
   // baro
   file.print(F(",Baro_alt_m"));
@@ -409,24 +406,35 @@ void dumpData(){
         file.print( "," );
         file.print( flashData.kalaz );
         file.print( "," );
+        
+        //optical flow
+        file.print( flashData.flowFramess );
+        file.print( "," );
+        file.print( flashData.flowcx );
+        file.print( "," );
+        file.print( flashData.flowcy );
+        file.print( "," );
+        file.print( flashData.flowgyroX );
+        file.print( "," );
+        file.print( flashData.flowgyroY );
+        file.print( "," );
+        file.print( flashData.flowDelT );
+        file.print( "," );
+        file.print( flashData.flowQuality );
+        file.print( "," );
+        file.print( flashData.flowHeight );
+        file.print( "," );
+        file.print( flashData.flowisItOK );
+        file.print( "," );
+        file.print( flashData.flowVELx );
+        file.print( "," );
+        file.print( flashData.flowVELy );
+        file.print( "," );
+        file.print( flashData.flowPosX );
+        file.print( "," );
+        file.print( flashData.flowPosY );
+        file.print( "," );
 
-        file.print( flashData.kalvelx );
-        file.print( "," );
-        file.print( flashData.kalvely );
-        file.print( "," );
-        file.print( flashData.kalvelz );
-        file.print( "," );
-        
-        // integrated velocities
-        file.print( flashData.intvelx );
-        file.print( "," );
-        file.print( flashData.intvelxf );
-        file.print( "," );
-        file.print( flashData.intvely );
-        file.print( "," );
-        file.print( flashData.intvelz );
-        file.print( "," );
-        
         //gnss data
         file.print( flashData.lat, 7 );
         file.print( "," );
@@ -461,18 +469,6 @@ void dumpData(){
         file.print( flashData.PDOP );
         file.print( "," );
         file.print( flashData.gnssTypeFix );
-        file.print( "," );
-        
-        //kalman covariances
-        file.print( flashData.covalt );
-        file.print( "," );
-        file.print( flashData.covax );
-        file.print( "," );
-        file.print( flashData.covay );
-        file.print( "," );
-        file.print( flashData.covaz );
-        file.print( "," );
-        file.print( flashData.covvel );
         file.print( "," );
         
         // baro
@@ -653,15 +649,20 @@ void updateFlashData(int state){
   flashData.kalay = kalmanay;
   flashData.kalaz = kalmanaz;
 
-  flashData.kalvelx = kalmanvelx;
-  flashData.kalvely = kalmanvely;
-  flashData.kalvelz = kalmanvelz;
-
-  // integrated velocities
-  flashData.intvelx = intrawvelx;
-  flashData.intvelxf = intvelx;
-  flashData.intvely = intrawvely;
-  flashData.intvelz = intrawvelz;
+  //optical flow
+  flashData.flowFramess = flowFrames;
+  flashData.flowcx = logCx;
+  flashData.flowcy = logCy;
+  flashData.flowgyroX = logGAngX;
+  flashData.flowgyroY = logGAngY;
+  flashData.flowDelT = logOptFlowDT;
+  flashData.flowQuality = flowQual;
+  flashData.flowHeight = flowH;
+  flashData.flowisItOK = flowOK;
+  flashData.flowVELx = flowVx;
+  flashData.flowVELy = flowVy;
+  flashData.flowPosX = flowPx;
+  flashData.flowPosY = flowPy;
 
   //gnss data
   flashData.lat = latitude;
@@ -681,13 +682,6 @@ void updateFlashData(int state){
   flashData.gnssSpeedAcc_ms = gnssVelUnc;
   flashData.PDOP = pDOP;
   flashData.gnssTypeFix = gnssFix;
-
-  //kalman covariances
-  flashData.covalt = covariancealt;
-  flashData.covax = covarianceax;
-  flashData.covay = covarianceay;
-  flashData.covaz = covarianceaz;
-  flashData.covvel = covariancevel;
 
   // baro
   flashData.rawalt = rawalt;
@@ -776,7 +770,7 @@ void SlowDataLog(int State){
 }
 
 void dataLog(int State){
-  if (millis() - fastmillis >= 20){
+  if (millis() - fastmillis >= 15){
     fastmillis = millis();
 
     updateFlashData(State);
