@@ -152,6 +152,19 @@ struct flashDataType{
   float alt_OutputThrust;
   float alt_OutputThrotle;
 
+  // XY position pid
+  float pos_X;
+  float pos_Y;
+  float velWrld_X;
+  float velWrld_Y;
+  float pos_X_Iterm;
+  float pos_Y_Iterm;
+  float pos_X_out;
+  float pos_Y_out;
+  float oriY_setpoint;
+  float oriZ_Setpoint;
+  bool positionGood;
+
   // pid gen
   float pidSampleTime;
   float altPidSampleTimemilliSec;
@@ -311,6 +324,20 @@ void writeHeader() {
   file.print(F(",Alt_Rate_Error"));
   file.print(F(",Alt_Output_Thrust"));
   file.print(F(",Alt_Output_Throttle"));
+
+  // position XY PID
+  file.print(F(",Pos_Controller_X"));
+  file.print(F(",Pos_Controller_Y"));
+  file.print(F(",Pos_Controller_VelX"));
+  file.print(F(",Pos_Controller_VelY"));
+  file.print(F(",Pos_Controller_X_ITerm"));
+  file.print(F(",Pos_Controller_Y_ITerm"));
+
+  file.print(F(",Pos_Controller_X_Output"));
+  file.print(F(",Pos_Controller_Y_Output"));
+  file.print(F(",Pos_Controller_OriY_Sp"));
+  file.print(F(",Pos_Controller_OriZ_Sp"));
+  file.print(F(",Pos_Controller_Pos_Good"));
 
   // PID general
   file.print(F(",PID_Sample_Time_ms"));
@@ -559,6 +586,30 @@ void dumpData(){
         file.print( flashData.alt_OutputThrotle );
         file.print( "," );
 
+        // position XY PID
+        file.print( flashData.pos_X );
+        file.print( "," );
+        file.print( flashData.pos_Y );
+        file.print( "," );
+        file.print( flashData.velWrld_X );
+        file.print( "," );
+        file.print( flashData.velWrld_Y );
+        file.print( "," );
+        file.print( flashData.pos_X_Iterm );
+        file.print( "," );
+        file.print( flashData.pos_Y_Iterm );
+        file.print( "," );
+        file.print( flashData.pos_X_out );
+        file.print( "," );
+        file.print( flashData.pos_Y_out );
+        file.print( "," );
+        file.print( flashData.oriY_setpoint );
+        file.print( "," );
+        file.print( flashData.oriZ_Setpoint );
+        file.print( "," );
+        file.print( flashData.positionGood );
+        file.print( "," );
+
         // general PID
         file.print( flashData.pidSampleTime );
         file.print( "," );
@@ -737,6 +788,19 @@ void updateFlashData(int state){
   flashData.alt_rateError = alt_rateErr;
   flashData.alt_OutputThrust = hoverAltOutput;
   flashData.alt_OutputThrotle = throttleOutput;
+
+  // position XY
+  flashData.pos_X = posX;
+  flashData.pos_Y = posY;
+  flashData.velWrld_X = velWX;
+  flashData.velWrld_Y = velWY;
+  flashData.pos_X_Iterm = posX_ITerm;
+  flashData.pos_Y_Iterm = posY_ITerm;
+  flashData.pos_X_out = posX_Output;
+  flashData.pos_Y_out = posY_Output;
+  flashData.oriY_setpoint = oriY_sp;
+  flashData.oriZ_Setpoint = oriZ_sp;
+  flashData.positionGood = posGood;
 
   // pid gen
   flashData.pidSampleTime = pidDelT;
