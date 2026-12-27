@@ -92,10 +92,10 @@ int32_t flowSumX, flowSumY = 0;
 uint8_t flowQual = 0;
 int16_t flowDX, flowDY;
 
-float K_Flow = 0.00263f;
+float K_Flow = 0.0021f;
 float SGN_FX = -1.0f;
 float SGN_FY = 1.0f;
-uint8_t Flow_Qual_Min = 30;
+uint8_t Flow_Qual_Min = 70;
 float Flow_LPF = 0.3f;
 
 uint32_t flowFrames = 0, flowLastFramesUs = 0;
